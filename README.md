@@ -2,7 +2,7 @@
 
 # voidkoi
 
-voidkoi is a self-hosted suite for your notes, tasks, files, habits, chats and wiki, with a native Mac client
+voidkoi is a self-hosted suite for your notes, tasks, files, habits, chats, wiki and projects, with a native Mac client
 
 ![voidkoi with Notes open](docs/notes.jpg)
 
@@ -101,6 +101,19 @@ Wiki is a team documentation site
 - Draft and publish, revision history, diffs and page restore
 - Public, private and password-protected pages
 - Full-text search across all pages
+
+### Projects
+
+![Projects](docs/projects.jpg)
+
+Projects is a workspace for hardware and software projects.
+
+- Organize projects, parts, expenses and releases
+- Keep project files and documentation together
+- Maintain a development history with milestones
+- Track progress from initial idea to finished build
+
+![The bill of materials of a project](docs/projects-parts.jpg)
 
 ## Installation
 
@@ -254,7 +267,7 @@ yt-dlp requires frequent updates to keep working. Each build installs the latest
 | `VOIDKOI_ICE_SERVERS` | ICE servers for calls, as JSON. When set, calls use these instead of Talk's STUN server |
 | `VOIDKOI_YTDLP_COOKIES` | Path to a `cookies.txt` file for sites that only allow downloads when signed in |
 
-The maximum file size and the storage limits of Files are set under **Admin**.
+The maximum file size of Files and Projects and the storage limits of Files are set under **Admin**.
 
 ### Authentication
 
@@ -284,7 +297,7 @@ To configure OpenID Connect sign-in:
 
 Calls, notifications and installing the suite as an app all require HTTPS, because browsers only allow the microphone, the camera and push notifications on HTTPS or `localhost`.
 
-The proxy must pass WebSockets through, since Talk keeps one open at `/api/talk/socket`. It must also accept large request bodies: up to 2 GB in a single request for Utilikit's video converter and up to 1 GB for Talk. An example configuration for nginx:
+The proxy must pass WebSockets through, since Talk keeps one open at `/api/talk/socket`. It must also accept large request bodies: up to 2 GB in a single request for Utilikit's video converter, up to 1 GB for Talk and up to the maximum file size of Projects, which is 1 GB by default. An example configuration for nginx:
 
 ```nginx
 map $http_upgrade $connection_upgrade {

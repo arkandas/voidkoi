@@ -49,7 +49,7 @@ import { cn } from '@/lib/cn';
 import { canThumbnail, fileKind } from '@/lib/file-types';
 import { formatBytes, formatDate } from '@/lib/format';
 import { sortItems, type SortDirection, type SortKey } from '@/modules/files/lib/sort';
-import type { Target } from '@/modules/files/lib/upload/engine';
+import type { Target } from '@/lib/upload/engine';
 import { useApiError } from '@/lib/use-api-error';
 import { useStoredState } from '@/lib/use-stored-state';
 

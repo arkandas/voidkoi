@@ -23,6 +23,8 @@ next-env.d.ts
 Thumbs.db
 
 /.claude
+CLAUDE.md
+brand/DESIGN-LOG.md
 
 /src/generated/prisma
 

@@ -36,6 +36,7 @@ final class Settings: ObservableObject {
         guard !Address.sameOrigin(url, server) else { return }
         server = url
         lastPage = nil
+        apps = []
         NotificationCenter.default.post(name: Self.serverDidChange, object: self)
     }
 
@@ -43,6 +44,12 @@ final class Settings: ObservableObject {
     var lastPage: URL? {
         get { string("lastPage").flatMap(URL.init(string:)) }
         set { set("lastPage", newValue?.absoluteString) }
+    }
+
+    /// The account's apps in its own order, as the page last said. Empty until one has.
+    var apps: [String] {
+        get { (value("apps") as? [String]) ?? [] }
+        set { set("apps", newValue.isEmpty ? nil : newValue) }
     }
 
     var zoom: Double {

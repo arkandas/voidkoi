@@ -1,0 +1,218 @@
+/*
+ * Projects' own look, on top of the suite's tokens: the cards of its board,
+ * the bars of its timeline and the compact Markdown of its log. Everything
+ * sits under data-app="projects".
+ */
+
+[data-app='projects'] {
+  --card-edge-rgb: 214 223 228;
+  --check-edge-rgb: 128 142 150;
+  --card-shadow: 0 1px 2px rgb(16 24 28 / 0.07), 0 3px 8px -3px rgb(16 24 28 / 0.12);
+  --card-shadow-hover: 0 2px 4px rgb(16 24 28 / 0.08), 0 8px 16px -6px rgb(16 24 28 / 0.18);
+}
+
+.dark [data-app='projects'] {
+  --card-edge-rgb: 61 74 81;
+  --check-edge-rgb: 120 134 141;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 10px -4px rgb(0 0 0 / 0.55);
+  --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.55), 0 8px 18px -6px rgb(0 0 0 / 0.6);
+}
+
+/* In a layer, so a utility on the same element still wins. */
+@layer components {
+  /* A project on the board: the card of a task, as Tasks draws it. */
+  [data-app='projects'] .project-card {
+    border-color: rgb(var(--card-edge-rgb));
+    background-color: rgb(var(--card-rgb));
+    box-shadow: var(--card-shadow);
+  }
+
+  [data-app='projects'] .project-card:hover {
+    box-shadow: var(--card-shadow-hover);
+  }
+
+  [data-app='projects'] .check-edge {
+    border-color: rgb(var(--check-edge-rgb));
+  }
+
+  [data-app='projects'] .date-chip {
+    border-color: rgb(var(--card-edge-rgb));
+  }
+
+  /* The stages along a timeline bar: the further along, the fuller the accent. */
+  [data-app='projects'] .stage-idea {
+    background-color: rgb(var(--accent-rgb) / 0.2);
+  }
+
+  [data-app='projects'] .stage-design {
+    background-color: rgb(var(--accent-rgb) / 0.42);
+  }
+
+  [data-app='projects'] .stage-build {
+    background-color: rgb(var(--accent-rgb) / 0.68);
+  }
+
+  [data-app='projects'] .stage-test {
+    background-color: rgb(var(--accent-rgb));
+  }
+
+  [data-app='projects'] .stage-planned {
+    border: 1.5px dashed rgb(var(--accent-rgb) / 0.6);
+  }
+
+  [data-app='projects'] .stage-hold {
+    background-image: repeating-linear-gradient(135deg, rgb(var(--ink-faint-rgb) / 0.5) 0 3px, transparent 3px 7px);
+  }
+}
+
+/* Markdown in a log entry, a description or a release's notes: the text of the page, with what Markdown adds to it. */
+[data-app='projects'] .project-prose {
+  overflow-wrap: break-word;
+}
+
+[data-app='projects'] .project-prose > :first-child {
+  margin-top: 0;
+}
+
+[data-app='projects'] .project-prose > :last-child {
+  margin-bottom: 0;
+}
+
+[data-app='projects'] .project-prose p,
+[data-app='projects'] .project-prose ul,
+[data-app='projects'] .project-prose ol,
+[data-app='projects'] .project-prose pre,
+[data-app='projects'] .project-prose blockquote,
+[data-app='projects'] .project-prose table {
+  margin: 0 0 0.6em;
+}
+
+[data-app='projects'] .project-prose h1,
+[data-app='projects'] .project-prose h2,
+[data-app='projects'] .project-prose h3,
+[data-app='projects'] .project-prose h4 {
+  margin: 0.9em 0 0.4em;
+  font-size: 1em;
+  font-weight: 700;
+}
+
+[data-app='projects'] .project-prose ul,
+[data-app='projects'] .project-prose ol {
+  padding-left: 1.35em;
+}
+
+[data-app='projects'] .project-prose ul {
+  list-style: disc;
+}
+
+[data-app='projects'] .project-prose ol {
+  list-style: decimal;
+}
+
+[data-app='projects'] .project-prose li + li {
+  margin-top: 0.2em;
+}
+
+[data-app='projects'] .project-prose li::marker {
+  color: var(--ink-faint);
+}
+
+[data-app='projects'] .project-prose li:has(> input[type='checkbox']) {
+  margin-left: -1.35em;
+  list-style: none;
+}
+
+[data-app='projects'] .project-prose input[type='checkbox'] {
+  margin-right: 0.5em;
+  vertical-align: middle;
+}
+
+[data-app='projects'] .project-prose a {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+[data-app='projects'] .project-prose strong {
+  font-weight: 650;
+}
+
+[data-app='projects'] .project-prose code {
+  padding: 0.12em 0.36em;
+  border-radius: 5px;
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+[data-app='projects'] .project-prose pre {
+  overflow-x: auto;
+  padding: 0.7em 0.9em;
+  border-radius: 8px;
+  background: var(--muted);
+  line-height: 1.5;
+}
+
+[data-app='projects'] .project-prose pre code {
+  padding: 0;
+  background: none;
+}
+
+[data-app='projects'] .project-prose blockquote {
+  padding-left: 0.9em;
+  border-left: 3px solid var(--line-strong);
+  color: var(--ink-muted);
+}
+
+[data-app='projects'] .project-prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-app='projects'] .project-prose th,
+[data-app='projects'] .project-prose td {
+  padding: 0.3em 0.75em;
+  border: 1px solid var(--line);
+}
+
+[data-app='projects'] .project-prose th {
+  background: var(--muted);
+  font-weight: 600;
+}
+
+[data-app='projects'] .project-prose img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+/* The article as it will read: the document look Notes and Files share, without the justified lines. */
+[data-app='projects'] .markdown-body p {
+  text-align: left;
+}
+
+[data-app='projects'] .markdown-body img {
+  margin-block: 4px;
+  border-radius: 8px;
+}
+
+[data-app='projects'] .markdown-body video {
+  border-radius: 8px;
+}
+
+[data-app='projects'] .markdown-body .highlighted-block {
+  margin-bottom: 16px;
+}
+
+/* The highlighter draws the block: the code in it has no box of its own, as a word of code in the text has. */
+[data-app='projects'] .markdown-body .highlighted-block code {
+  padding: 0;
+  font-size: 100%;
+  color: inherit;
+  background: transparent;
+  border-radius: 0;
+}

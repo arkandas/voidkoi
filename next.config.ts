@@ -41,10 +41,16 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'same-origin' },
           // Only the suite's own pages may frame it: Files shows PDFs this way.
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
           // The camera and microphone are for Talk's own pages, never a frame from elsewhere.
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=(), payment=(), usb=()' },
         ],
+      },
+      {
+        // Every path but the API. A header set here replaces the one a route puts on its own
+        // response, and the routes that serve uploaded files send a sandbox policy of their own.
+        // With this one on every path, theirs never reached the browser.
+        source: '/((?!api/).*)',
+        headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'" }],
       },
     ];
   },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  canThumbnail, EDIT_LIMIT, fileKind, inlineType, isEditable, isMarkdown, needsPreview, playsDirectly, previewKind, thumbnailSource,
+  canThumbnail, EDIT_LIMIT, fileKind, inlineType, isEditable, isMarkdown, needsPreview, playsDirectly, previewKind, showsAtOwnAddress, thumbnailSource,
   typeFor,
 } from './file-types'
 
@@ -111,6 +111,16 @@ describe('playsDirectly', () => {
     for (const type of ['video/x-matroska', 'video/x-msvideo', 'video/x-ms-wmv', 'audio/x-ms-wma', 'audio/aiff', null]) {
       expect(playsDirectly(type)).toBe(false)
     }
+  })
+})
+
+describe('showsAtOwnAddress', () => {
+  it('lets pictures, films, PDFs and plain text show', () => {
+    for (const type of ['image/jpeg', 'image/png', 'video/mp4', 'application/pdf', 'text/plain; charset=utf-8']) expect(showsAtOwnAddress(type), type).toBe(true)
+  })
+
+  it('never lets an SVG show, where its script would run as this site', () => {
+    for (const type of ['image/svg+xml', 'IMAGE/SVG+XML', 'image/svg+xml; charset=utf-8']) expect(showsAtOwnAddress(type), type).toBe(false)
   })
 })
 

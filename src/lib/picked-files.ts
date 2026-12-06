@@ -1,4 +1,7 @@
-/** Turning what was dropped or picked into files, each with the folder it sits in. */
+/**
+ * Turning what was dropped or picked into files, each with the folder it sits
+ * in. Files keeps the folders, and Projects takes only the files.
+ */
 
 export interface PickedFile {
   file: File
@@ -93,4 +96,20 @@ export async function fromEntries(entries: FileSystemEntry[]): Promise<Picked> {
 
   for (const entry of entries) await walk(entry, '')
   return { files, dirs: withParents(dirs) }
+}
+
+/**
+ * Every file of a drop, with the folders in it walked all the way down: for a
+ * place that keeps files with no folders. Call it while the drop event is being
+ * handled, as the browser empties the DataTransfer as soon as it returns.
+ */
+export function filesOfDrop(transfer: DataTransfer): Promise<File[]> {
+  const entries = entriesOf(transfer)
+  const listed = Array.from(transfer.files)
+  if (!entries) return Promise.resolve(listed.filter(file => !isJunk(file.name)))
+  // A drop that can't be read goes on as the browser listed it, so whoever takes the files says what failed.
+  return fromEntries(entries).then(
+    picked => picked.files.map(({ file }) => file),
+    () => listed,
+  )
 }

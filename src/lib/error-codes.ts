@@ -1,5 +1,6 @@
 import { ERRORS as HABITS } from '@/modules/habits/errors';
 import { ERRORS as NOTES } from '@/modules/notes/errors';
+import { ERRORS as PROJECTS } from '@/modules/projects/errors';
 import { ERRORS as TALK } from '@/modules/talk/errors';
 import { ERRORS as TASKS } from '@/modules/tasks/errors';
 import { ERRORS as UTILIKIT } from '@/modules/utilikit/errors';
@@ -61,9 +62,9 @@ const SUITE_ERRORS = [
 ] as const;
 
 /** Each app's own codes. Their messages are in `<app>.errors.<code>`. */
-const APP_ERRORS = { notes: NOTES, tasks: TASKS, talk: TALK, habits: HABITS, utilikit: UTILIKIT, wiki: WIKI } as const;
+const APP_ERRORS = { notes: NOTES, tasks: TASKS, talk: TALK, habits: HABITS, utilikit: UTILIKIT, wiki: WIKI, projects: PROJECTS } as const;
 
-export const API_ERRORS = [...SUITE_ERRORS, ...NOTES, ...TASKS, ...TALK, ...HABITS, ...UTILIKIT, ...WIKI] as const;
+export const API_ERRORS = [...SUITE_ERRORS, ...NOTES, ...TASKS, ...TALK, ...HABITS, ...UTILIKIT, ...WIKI, ...PROJECTS] as const;
 
 export type ApiErrorCode = (typeof API_ERRORS)[number];
 

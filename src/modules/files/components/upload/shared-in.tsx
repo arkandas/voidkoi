@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { Confirm, useToast } from '@/components/ui';
-import { fromFileList } from '@/modules/files/lib/upload/collect';
+import { fromFileList } from '@/lib/picked-files';
 import { takeSharedFiles } from '@/modules/files/lib/upload/shared-in';
 
 import { useUploads } from './upload-provider';

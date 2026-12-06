@@ -7,14 +7,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { AuthSpinner } from '@/components/layout/auth-card';
 import { LinkShell, Notice, PasswordForm } from '@/modules/files/components/share/link-page';
 import { DropOverlay } from '@/modules/files/components/upload/drop-overlay';
-import { UploadPanel } from '@/modules/files/components/upload/upload-panel';
+import { UploadPanel } from '@/components/upload/upload-panel';
 import { Avatar, Button } from '@/components/ui';
 import { api } from '@/modules/files/lib/api';
 import type { PublicUploadLink } from '@/modules/files/lib/api-types';
 import { ApiError } from '@/lib/error-codes';
 import { formatDateTime } from '@/lib/format';
-import { fromFileList, type Picked } from '@/modules/files/lib/upload/collect';
-import { UploadManager, type Target } from '@/modules/files/lib/upload/engine';
+import { fromFileList, type Picked } from '@/lib/picked-files';
+import { UploadManager, type Target } from '@/lib/upload/engine';
 
 /**
  * An upload link's page: whose folder files go to and its name, a place to

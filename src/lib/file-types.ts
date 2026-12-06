@@ -235,6 +235,19 @@ export function inlineType(mime: string | null | undefined, name: string): strin
   return (mime ?? '').toLowerCase()
 }
 
+/** Pictures that can carry a script. */
+const SCRIPTABLE = new Set(['image/svg+xml'])
+
+/**
+ * Whether a file sent with this Content-Type may be shown at its own address.
+ * One that could run as this site is only ever downloaded there, whatever
+ * policy the response carries. It still shows where a page puts it in a
+ * picture, which runs nothing.
+ */
+export function showsAtOwnAddress(type: string): boolean {
+  return !SCRIPTABLE.has(type.split(';')[0]!.trim().toLowerCase())
+}
+
 export type ThumbnailSource = 'image' | 'heic' | 'video' | 'audio' | 'pdf' | 'epub' | 'text'
 
 /**

@@ -58,12 +58,7 @@ extension AppDelegate {
         go.addItem(item("Forward", #selector(goForward(_:)), "]", symbol: "chevron.forward"))
         go.addItem(item("Reload", #selector(reloadPage(_:)), "r", symbol: "arrow.clockwise"))
         go.addItem(.separator())
-        for (index, suiteApp) in SuiteApp.all.enumerated() {
-            let entry = item(suiteApp.name, #selector(openApp(_:)), "\(index + 1)")
-            entry.image = suiteApp.icon(size: 16)
-            entry.tag = index
-            go.addItem(entry)
-        }
+        appItems(shortcuts: true).forEach(go.addItem)
         go.addItem(.separator())
         go.addItem(item("Settings", #selector(openSettingsPage(_:)), symbol: "slider.horizontal.3"))
         go.addItem(item("Admin", #selector(openAdminPage(_:)), symbol: "person.2"))
@@ -81,6 +76,25 @@ extension AppDelegate {
         NSApp.helpMenu = help
 
         return main
+    }
+
+    /// A line for each app the account uses, in its order. In the Go menu the first
+    /// nine take ⌘1 to ⌘9. A line's tag is its app's place in `SuiteApp.all`.
+    func appItems(shortcuts: Bool) -> [NSMenuItem] {
+        SuiteApp.shown.enumerated().map { position, suiteApp in
+            let entry = item(suiteApp.name, #selector(openApp(_:)), shortcuts && position < 9 ? "\(position + 1)" : "")
+            entry.image = suiteApp.icon(size: 16)
+            entry.tag = SuiteApp.all.firstIndex(of: suiteApp) ?? 0
+            return entry
+        }
+    }
+
+    /// Puts the apps' lines in the Go menu again, after the account's apps or their order changed.
+    func refreshAppItems() {
+        guard let go = NSApp.mainMenu?.items.compactMap(\.submenu).first(where: { $0.title == "Go" }),
+              let first = go.items.firstIndex(where: { $0.action == #selector(openApp(_:)) }) else { return }
+        go.items.filter { $0.action == #selector(openApp(_:)) }.forEach(go.removeItem)
+        for (offset, entry) in appItems(shortcuts: true).enumerated() { go.insertItem(entry, at: first + offset) }
     }
 
     private func submenu(in main: NSMenu, title: String) -> NSMenu {

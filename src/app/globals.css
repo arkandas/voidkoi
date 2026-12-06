@@ -4,7 +4,8 @@
  * One design for every app: the same tokens, the same system font, the same
  * shapes. Each app has its own accent, set where `data-app` names it: Notes
  * terracotta, Tasks emerald, Files cyan, Talk purple, Habits amber, Utilikit
- * blue, Wiki rose. The suite's own pages, like Settings, use the violet of the logo.
+ * blue, Wiki rose, Projects lime. The suite's own pages, like Settings, use the
+ * violet of the logo.
  *
  * Every colour is an `r g b` triplet so Tailwind can mix opacity into it, and
  * the theme is `inline` so a colour is read where it is used: inside an app,
@@ -203,6 +204,12 @@
   --accent-soft-rgb: 255 228 230;
   --accent-ink-rgb: 255 255 255;
 }
+[data-app='projects'] {
+  --accent-rgb: 70 115 18;
+  --accent-hover-rgb: 56 92 14;
+  --accent-soft-rgb: 232 243 213;
+  --accent-ink-rgb: 255 255 255;
+}
 .dark [data-app='notes'] {
   --accent-rgb: 238 142 97;
   --accent-hover-rgb: 246 168 128;
@@ -238,6 +245,12 @@
   --accent-hover-rgb: 147 197 253;
   --accent-soft-rgb: 16 26 51;
   --accent-ink-rgb: 10 10 10;
+}
+.dark [data-app='projects'] {
+  --accent-rgb: 163 230 53;
+  --accent-hover-rgb: 190 242 100;
+  --accent-soft-rgb: 34 47 15;
+  --accent-ink-rgb: 20 30 5;
 }
 /* The wiki's dark danger is a plain red, so it doesn't blur with the rose. */
 .dark [data-app='wiki'] {

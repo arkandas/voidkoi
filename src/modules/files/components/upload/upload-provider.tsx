@@ -18,12 +18,22 @@ import { useFilesStatus } from '@/modules/files/components/files-status';
 import { FileName } from '@/modules/files/components/file-name';
 import { Button, Modal } from '@/components/ui';
 import { api } from '@/modules/files/lib/api';
-import { fromFileList, type Picked } from '@/modules/files/lib/upload/collect';
-import { uploadManager, type Target, type UploadManager, type UploadSnapshot } from '@/modules/files/lib/upload/engine';
+import { fromFileList, type Picked } from '@/lib/picked-files';
+import { UploadPanel } from '@/components/upload/upload-panel';
+import { UploadManager, type Target, type UploadSnapshot } from '@/lib/upload/engine';
+import type { ItemDto } from '@/modules/files/lib/api-types';
+
+let shared: UploadManager<ItemDto> | null = null;
+
+/** One manager for the whole app, so uploads carry on while you move between pages. */
+function uploadManager(): UploadManager<ItemDto> {
+  shared ??= new UploadManager<ItemDto>('/api/files');
+  return shared;
+}
 
 interface UploadContextValue {
-  manager: UploadManager;
-  snapshot: UploadSnapshot;
+  manager: UploadManager<ItemDto>;
+  snapshot: UploadSnapshot<ItemDto>;
   /** Where dropped and picked files go from here. Null: nowhere, this is somebody else's folder. */
   target: Target | null;
   setTarget(target: Target | null | undefined): void;
@@ -189,4 +199,11 @@ export function useUploadTarget(target: Target | null): void {
     setTarget(target);
     return () => setTarget(undefined);
   }, [setTarget, target]);
+}
+
+/** The app's panel, over every page. */
+export function AppUploadPanel() {
+  const { manager } = useUploads();
+  const { status } = useFilesStatus();
+  return <UploadPanel manager={manager} maxUploadBytes={status?.maxUploadBytes ?? null} />;
 }

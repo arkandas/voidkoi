@@ -55,12 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         let menu = NSMenu()
-        for (index, app) in SuiteApp.all.enumerated() {
-            let entry = item(app.name, #selector(openApp(_:)))
-            entry.image = app.icon(size: 16)
-            entry.tag = index
-            menu.addItem(entry)
-        }
+        appItems(shortcuts: false).forEach(menu.addItem)
         return menu
     }
 

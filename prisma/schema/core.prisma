@@ -85,5 +85,9 @@ model User {
   wiki_revisions WikiRevision[] @relation("WikiRevisionAuthor")
   wiki_images    WikiImage[]    @relation("WikiImageUploader")
 
+  // Projects
+  projects         Project[]
+  project_settings ProjectSettings?
+
   @@map("users")
 }

@@ -11,7 +11,7 @@ apps=../brand/apps
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-for app in notes tasks files talk habits utilikit wiki; do
+for app in notes tasks files talk habits utilikit wiki projects; do
   rsvg-convert -w 64 -h 64 "$apps/$app.svg" -o "Resources/$app.png"
 done
 rsvg-convert -w 512 -h 512 "$mark" -o Resources/koi.png

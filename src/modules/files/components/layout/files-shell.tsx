@@ -8,8 +8,7 @@ import { AudioPlayerProvider, MiniPlayer } from '@/modules/files/components/medi
 import { MoveProvider } from '@/modules/files/components/move-target';
 import { AppDropOverlay } from '@/modules/files/components/upload/drop-overlay';
 import { SharedIn } from '@/modules/files/components/upload/shared-in';
-import { AppUploadPanel } from '@/modules/files/components/upload/upload-panel';
-import { UploadProvider } from '@/modules/files/components/upload/upload-provider';
+import { AppUploadPanel, UploadProvider } from '@/modules/files/components/upload/upload-provider';
 
 import { Sidebar } from './sidebar';
 import { TabBar } from './tab-bar';

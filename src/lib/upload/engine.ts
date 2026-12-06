@@ -1,6 +1,5 @@
-import type { ItemDto, UploadSession } from '@/modules/files/lib/api-types'
 import { ApiError, isApiErrorCode, readApiError, type ApiErrorCode } from '@/lib/error-codes'
-import type { Picked } from './collect'
+import type { Picked } from '@/lib/picked-files'
 import { backoff, RateMeter } from './meter'
 
 /**
@@ -12,10 +11,22 @@ import { backoff, RateMeter } from './meter'
  * things until it comes back. Files are taken in the order they were dropped,
  * so they also finish in that order.
  *
- * Framework-free: React reads it through `subscribe` and `getSnapshot`. The
- * app has one for the signed-in account; an upload link's page has its own,
- * which sends everything through the link.
+ * Framework-free: React reads it through `subscribe` and `getSnapshot`. Each
+ * place that takes uploads has its own, pointed at its own routes: Files for
+ * the signed-in account, an upload link's page, a project.
  */
+
+/** What an upload's answer says about the stored file: which one it is. Each place reads the rest as its own kind of file. */
+export interface StoredFile {
+  id: number
+}
+
+/** A file going up in pieces, as the server keeps track of it. */
+export interface UploadSession {
+  id: string
+  chunkSize: number
+  received: number[]
+}
 
 /** Requests in flight at once, across every file. */
 const MAX_REQUESTS = 4
@@ -31,7 +42,7 @@ const WARM_UP_MS = 1500
 
 export type UploadStatus = 'waiting' | 'uploading' | 'paused' | 'done' | 'failed'
 
-export interface UploadView {
+export interface UploadView<Item extends StoredFile = StoredFile> {
   id: string
   name: string
   size: number
@@ -44,7 +55,7 @@ export interface UploadView {
   speed: number
   error: ApiErrorCode | null
   /** The stored file. Never known through an upload link, which doesn't tell. */
-  item: ItemDto | null
+  item: Item | null
 }
 
 export interface UploadTotals {
@@ -64,8 +75,8 @@ export interface UploadTotals {
   offline: boolean
 }
 
-export interface UploadSnapshot {
-  uploads: UploadView[]
+export interface UploadSnapshot<Item extends StoredFile = StoredFile> {
+  uploads: UploadView<Item>[]
   totals: UploadTotals
 }
 
@@ -86,7 +97,7 @@ interface Chunk {
   notBefore: number
 }
 
-interface Job {
+interface Job<Item extends StoredFile> {
   id: string
   file: File
   name: string
@@ -107,7 +118,7 @@ interface Job {
   resets: number
   notBefore: number
   error: ApiErrorCode | null
-  item: ItemDto | null
+  item: Item | null
   meter: RateMeter
   speed: number
 }
@@ -117,7 +128,7 @@ interface Failure {
   code: ApiErrorCode | null
 }
 
-const EMPTY: UploadSnapshot = {
+const EMPTY: UploadSnapshot<never> = {
   uploads: [],
   totals: {
     count: 0, done: 0, failed: 0, paused: 0, active: 0, bytes: 0, sent: 0, speed: 0,
@@ -126,10 +137,10 @@ const EMPTY: UploadSnapshot = {
 }
 
 /** A stored file from an upload's answer. An upload link answers without one. */
-function storedItem(text: string): ItemDto | null {
+function storedItem<Item extends StoredFile>(text: string): Item | null {
   try {
     const body = JSON.parse(text)
-    return body && typeof body.id === 'number' ? (body as ItemDto) : null
+    return body && typeof body.id === 'number' ? (body as Item) : null
   } catch {
     return null
   }
@@ -152,13 +163,13 @@ function retryable(failure: Failure): boolean {
 
 let sequence = 0
 
-export class UploadManager {
-  private jobs: Job[] = []
+export class UploadManager<Item extends StoredFile = StoredFile> {
+  private jobs: Job<Item>[] = []
   private inflight = 0
   private listeners = new Set<() => void>()
-  private uploadedListeners = new Set<(item: ItemDto) => void>()
+  private uploadedListeners = new Set<(item: Item) => void>()
   private folderListeners = new Set<(parentId: number | null) => void>()
-  private snapshot: UploadSnapshot = EMPTY
+  private snapshot: UploadSnapshot<Item> = EMPTY
   private emitTimer: ReturnType<typeof setTimeout> | null = null
   private wakeTimer: ReturnType<typeof setTimeout> | null = null
   private ticker: ReturnType<typeof setInterval> | null = null
@@ -169,8 +180,8 @@ export class UploadManager {
   private batchStart: number | null = null
   private batchEnd: number | null = null
 
-  /** `base`: where the upload routes are. "/api/files" in the app, "/api/files/u/<token>" through an upload link. */
-  constructor(private readonly base = '/api/files') {
+  /** `base`: where the upload routes are, like "/api/files", or "/api/files/u/<token>" through an upload link. */
+  constructor(private readonly base: string) {
     if (typeof window === 'undefined') return
     this.offline = navigator.onLine === false
     window.addEventListener('online', () => {
@@ -203,12 +214,12 @@ export class UploadManager {
     return () => this.listeners.delete(listener)
   }
 
-  getSnapshot = (): UploadSnapshot => this.snapshot
+  getSnapshot = (): UploadSnapshot<Item> => this.snapshot
 
-  getServerSnapshot = (): UploadSnapshot => EMPTY
+  getServerSnapshot = (): UploadSnapshot<Item> => EMPTY
 
   /** Called with every file once it is stored. */
-  onUploaded(listener: (item: ItemDto) => void): () => void {
+  onUploaded(listener: (item: Item) => void): () => void {
     this.uploadedListeners.add(listener)
     return () => this.uploadedListeners.delete(listener)
   }
@@ -233,7 +244,7 @@ export class UploadManager {
     this.batchEnd = null
 
     for (const { file, dir } of picked.files) {
-      const job: Job = {
+      const job: Job<Item> = {
         id: `u${++sequence}`,
         file,
         name: file.name,
@@ -382,7 +393,7 @@ export class UploadManager {
 
   /* --- scheduling ------------------------------------------------------- */
 
-  private find(id: string): Job | undefined {
+  private find(id: string): Job<Item> | undefined {
     return this.jobs.find(job => job.id === id)
   }
 
@@ -426,14 +437,14 @@ export class UploadManager {
     this.tick()
   }
 
-  private start(job: Job): void {
+  private start(job: Job<Item>): void {
     job.status = 'uploading'
     this.batchStart ??= Date.now()
     if (job.file.size <= this.directMax) this.sendDirect(job)
     else this.openSession(job)
   }
 
-  private sendDirect(job: Job): void {
+  private sendDirect(job: Job<Item>): void {
     const xhr = new XMLHttpRequest()
     job.direct = xhr
     job.directLoaded = 0
@@ -457,7 +468,7 @@ export class UploadManager {
       }
       job.direct = null
       if (xhr.status === 201) {
-        this.finish(job, storedItem(xhr.responseText))
+        this.finish(job, storedItem<Item>(xhr.responseText))
       } else {
         job.directLoaded = 0
         this.failed(job, failureOf(xhr), () => {
@@ -470,7 +481,7 @@ export class UploadManager {
     xhr.send(job.file)
   }
 
-  private openSession(job: Job): void {
+  private openSession(job: Job<Item>): void {
     job.busy = 'starting'
     this.inflight += 1
     fetch(`${this.base}/uploads`, {
@@ -510,7 +521,7 @@ export class UploadManager {
     })
   }
 
-  private sendChunk(job: Job, chunk: Chunk): void {
+  private sendChunk(job: Job<Item>, chunk: Chunk): void {
     const xhr = new XMLHttpRequest()
     chunk.state = 'sending'
     chunk.loaded = 0
@@ -546,13 +557,13 @@ export class UploadManager {
     xhr.send(job.file.slice(chunk.start, chunk.end))
   }
 
-  private complete(job: Job): void {
+  private complete(job: Job<Item>): void {
     job.busy = 'completing'
     this.inflight += 1
     fetch(`${this.base}/uploads/${job.session!.id}/complete`, { method: 'POST' })
       .then(async response => {
         if (response.ok) {
-          this.finish(job, storedItem(await response.text()))
+          this.finish(job, storedItem<Item>(await response.text()))
           return
         }
         const failure = await this.responseFailure(response)
@@ -585,7 +596,7 @@ export class UploadManager {
   }
 
   /** The server forgot the upload (it sat paused for a day, or the server restarted): start it over, once. */
-  private restart(job: Job): void {
+  private restart(job: Job<Item>): void {
     job.resets += 1
     if (job.resets > 2) {
       this.fail(job, 'uploadFailed')
@@ -598,7 +609,7 @@ export class UploadManager {
   }
 
   /** Decide what a failed request means: try again later, or give up on the file. */
-  private failed(job: Job, failure: Failure, again: () => void, chunk?: Chunk): void {
+  private failed(job: Job<Item>, failure: Failure, again: () => void, chunk?: Chunk): void {
     if (failure.status === 401) {
       for (const other of this.jobs) if (other.status === 'waiting' || other.status === 'uploading') this.fail(other, 'unauthorized')
       return
@@ -623,7 +634,7 @@ export class UploadManager {
     again()
   }
 
-  private finish(job: Job, item: ItemDto | null): void {
+  private finish(job: Job<Item>, item: Item | null): void {
     job.status = 'done'
     job.item = item
     job.speed = 0
@@ -633,7 +644,7 @@ export class UploadManager {
     if (item) for (const listener of this.uploadedListeners) listener(item)
   }
 
-  private fail(job: Job, code: ApiErrorCode): void {
+  private fail(job: Job<Item>, code: ApiErrorCode): void {
     this.abort(job)
     job.status = 'failed'
     job.error = code
@@ -642,7 +653,7 @@ export class UploadManager {
   }
 
   /** Stop a file's requests. Each is detached first, so its late answer is ignored. */
-  private abort(job: Job): void {
+  private abort(job: Job<Item>): void {
     const direct = job.direct
     job.direct = null
     job.directLoaded = 0
@@ -665,7 +676,7 @@ export class UploadManager {
 
   /* --- progress --------------------------------------------------------- */
 
-  private sentOf(job: Job): number {
+  private sentOf(job: Job<Item>): number {
     if (job.status === 'done') return job.file.size
     if (job.direct) return job.directLoaded
     return job.chunks.reduce((sum, chunk) => sum + (chunk.state === 'pending' ? 0 : chunk.loaded), 0)
@@ -711,9 +722,9 @@ export class UploadManager {
     }, 60)
   }
 
-  private build(): UploadSnapshot {
+  private build(): UploadSnapshot<Item> {
     const now = Date.now()
-    const uploads: UploadView[] = this.jobs.map(job => ({
+    const uploads: UploadView<Item>[] = this.jobs.map(job => ({
       id: job.id,
       name: job.name,
       size: job.file.size,
@@ -757,12 +768,4 @@ export class UploadManager {
 
 function isFailure(value: unknown): value is Failure {
   return typeof value === 'object' && value !== null && 'status' in value && 'code' in value
-}
-
-let shared: UploadManager | null = null
-
-/** One manager for the whole app, so uploads carry on while you move between pages. */
-export function uploadManager(): UploadManager {
-  shared ??= new UploadManager()
-  return shared
 }

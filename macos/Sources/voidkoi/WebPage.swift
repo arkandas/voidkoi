@@ -442,6 +442,10 @@ final class WebPage: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessa
             let count = body["count"].flatMap { $0 is NSNull ? nil : $0 }
             Notifier.shared.setBadge(count == nil ? nil : (count as? NSNumber)?.intValue ?? 0)
             replyHandler(nil, nil)
+        case "apps":
+            // The account's apps in its own order, for the Go and Dock menus.
+            SuiteApp.show((body["apps"] as? [String]) ?? [])
+            replyHandler(nil, nil)
         case "copy":
             if let text = body["text"] as? String {
                 if Snapshot.isActive {

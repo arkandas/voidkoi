@@ -14,17 +14,14 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, useSyncExternalStore } from 'react';
 
-import { FileIcon } from '@/modules/files/components/file-icon';
-import { FileName } from '@/modules/files/components/file-name';
-import { useFilesStatus } from '@/modules/files/components/files-status';
 import { Confirm, IconButton } from '@/components/ui';
+import { FileIcon } from '@/components/ui/file-icon';
+import { FileName } from '@/components/ui/file-name';
 import { cn } from '@/lib/cn';
-import { formatBytes, formatSpeed, roundTimeLeft } from '@/lib/format';
-import type { UploadManager, UploadStatus, UploadView } from '@/modules/files/lib/upload/engine';
-
-import { useUploads } from './upload-provider';
-import { useApiError } from '@/lib/use-api-error';
 import { ApiError } from '@/lib/error-codes';
+import { formatBytes, formatSpeed, roundTimeLeft } from '@/lib/format';
+import type { StoredFile, UploadManager, UploadStatus, UploadView } from '@/lib/upload/engine';
+import { useApiError } from '@/lib/use-api-error';
 
 /** More rows than this and the panel shows a count instead of the rest. */
 const MAX_ROWS = 200;
@@ -32,7 +29,7 @@ const MAX_ROWS = 200;
 const ORDER: Record<UploadStatus, number> = { uploading: 0, failed: 1, paused: 2, waiting: 3, done: 4 };
 
 function useTimeLeft() {
-  const t = useTranslations('files.uploads.left');
+  const t = useTranslations('uploads.left');
   return (seconds: number | null): string | null => {
     const left = seconds === null ? null : roundTimeLeft(seconds);
     if (!left) return null;
@@ -79,8 +76,8 @@ function Bar({ value, live, className, tone = 'accent' }: { value: number; live:
   );
 }
 
-function Row({ upload, manager, maxUploadBytes }: { upload: UploadView; manager: UploadManager; maxUploadBytes: number | null }) {
-  const t = useTranslations('files.uploads');
+function Row<Item extends StoredFile>({ upload, manager, maxUploadBytes }: { upload: UploadView<Item>; manager: UploadManager<Item>; maxUploadBytes: number | null }) {
+  const t = useTranslations('uploads');
   const apiError = useApiError();
   const locale = useLocale();
   const timeLeft = useTimeLeft();
@@ -167,8 +164,8 @@ function Row({ upload, manager, maxUploadBytes }: { upload: UploadView; manager:
   );
 }
 
-export interface UploadPanelProps {
-  manager: UploadManager;
+export interface UploadPanelProps<Item extends StoredFile = StoredFile> {
+  manager: UploadManager<Item>;
   /** The largest file allowed, to say so when one is over it. */
   maxUploadBytes: number | null;
   /** Over the page, above the tab bar on phones; or in its place on the page, as on an upload link's page. */
@@ -181,8 +178,8 @@ export interface UploadPanelProps {
  * speed and time left, and each file under it with its own. It stays until
  * it is closed.
  */
-export function UploadPanel({ manager, maxUploadBytes, floating = true, className }: UploadPanelProps) {
-  const t = useTranslations('files.uploads');
+export function UploadPanel<Item extends StoredFile>({ manager, maxUploadBytes, floating = true, className }: UploadPanelProps<Item>) {
+  const t = useTranslations('uploads');
   const locale = useLocale();
   const timeLeft = useTimeLeft();
   const snapshot = useSyncExternalStore(manager.subscribe, manager.getSnapshot, manager.getServerSnapshot);
@@ -303,11 +300,4 @@ export function UploadPanel({ manager, maxUploadBytes, floating = true, classNam
       </Confirm>
     </section>
   );
-}
-
-/** The app's panel, over every page. */
-export function AppUploadPanel() {
-  const { manager } = useUploads();
-  const { status } = useFilesStatus();
-  return <UploadPanel manager={manager} maxUploadBytes={status?.maxUploadBytes ?? null} />;
 }

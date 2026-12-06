@@ -8,7 +8,7 @@ import { Avatar, Button, Card, CardTitle, Modal, Segmented, Spinner, Switch, use
 import { cn } from '@/lib/cn';
 import { formatBytes } from '@/lib/format';
 import { useApiError } from '@/lib/use-api-error';
-import { SizeInput } from '@/modules/files/components/size-input';
+import { SizeInput } from '@/components/ui/size-input';
 import { api } from '@/modules/files/lib/api';
 import type { SettingsDto, StorageUser } from '@/modules/files/lib/api-types';
 

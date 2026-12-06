@@ -1,7 +1,7 @@
 {
   "name": "voidkoi",
   "short_name": "voidkoi",
-  "description": "Notes, tasks, files, chat, habits, tools and a wiki in one place.",
+  "description": "Notes, tasks, files, chat, habits, tools, a wiki and projects in one place.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

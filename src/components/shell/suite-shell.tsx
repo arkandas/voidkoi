@@ -8,7 +8,7 @@ import { useEffect, type ReactNode } from 'react';
 import { MeProvider, useMeContext } from '@/components/me';
 import { Button, EmptyState, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
-import { appOfPath, uses } from '@/modules/registry';
+import { appOfPath, enabledApps, uses } from '@/modules/registry';
 import { TalkEverywhere } from '@/modules/talk/components/layout/talk-everywhere';
 
 import { Rail } from './rail';
@@ -76,6 +76,15 @@ function Frame({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (app) document.cookie = `${LAST_APP_COOKIE}=${app}; Path=/; Max-Age=31536000; SameSite=Lax`;
   }, [app]);
+
+  // Inside the Mac app, the Go and Dock menus list the account's apps in its own order.
+  const apps = me ? enabledApps(me.apps).map(used => used.id).join() : null;
+  useEffect(() => {
+    const native = window.webkit?.messageHandlers?.voidkoi;
+    if (apps === null || !native) return;
+    // A build of the Mac app from before this message refuses it, which changes nothing there.
+    void Promise.resolve(native.postMessage({ type: 'apps', apps: apps.split(',') })).catch(() => {});
+  }, [apps]);
 
   if (!me) return <Waiting failed={failed} onRetry={retry} />;
 

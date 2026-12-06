@@ -4,8 +4,8 @@ import { Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
-import { entriesOf, fromEntries, fromFileList, type Picked } from '@/modules/files/lib/upload/collect';
-import type { Target } from '@/modules/files/lib/upload/engine';
+import { entriesOf, fromEntries, fromFileList, type Picked } from '@/lib/picked-files';
+import type { Target } from '@/lib/upload/engine';
 
 import { useUploads } from './upload-provider';
 

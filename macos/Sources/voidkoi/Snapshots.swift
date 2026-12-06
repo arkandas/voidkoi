@@ -84,7 +84,7 @@ enum Snapshots {
 
         // The menus as they'd open now: what's on, and what's checked.
         NSApp.mainMenu?.items.forEach { $0.submenu?.update() }
-        write(describe(NSApp.mainMenu, states: true), to: folder.appendingPathComponent("menus-end.txt"))
+        write(describe(NSApp.mainMenu, states: true) + "\nDock menu\n" + describe(app.applicationDockMenu(NSApp), depth: 1), to: folder.appendingPathComponent("menus-end.txt"))
 
         let badge = NSApp.dockTile.badgeLabel ?? "none"
         Snapshot.log("end: title \(window.title) | appearance \(window.effectiveAppearance.isDark ? "dark" : "light") | page \(main.page?.url?.absoluteString ?? "none") | app \(main.currentApp?.name ?? "none") | badge \(badge) | back \(main.canGoBack) | last page \(Settings.shared.lastPage?.absoluteString ?? "none")")

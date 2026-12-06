@@ -77,6 +77,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
             uploads.reset()
             Notifier.shared.clear()
             DataStores.discard(store)
+            (NSApp.delegate as? AppDelegate)?.refreshAppItems()
         }
         hideError()
         guard let server else { return showPrompt() }
@@ -133,6 +134,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         let server = page.server
         let store = page.webView.configuration.websiteDataStore
         Settings.shared.lastPage = nil
+        SuiteApp.show([])
         uploads.reset()
         Notifier.shared.clear()
         closePage()

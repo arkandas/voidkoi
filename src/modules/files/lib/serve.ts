@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
 import type { Item } from '@/generated/prisma/client'
-import { inlineType, previewKind } from '@/lib/file-types'
+import { inlineType, previewKind, showsAtOwnAddress } from '@/lib/file-types'
 import { contentDisposition, parseRange } from '@/lib/http'
 import { fileSize, readStored } from '@/lib/storage'
 
@@ -41,7 +41,8 @@ export async function serveFile(request: Request, item: Item, options: { downloa
   const headers = new Headers({
     'Content-Type': type,
     'Accept-Ranges': options.whole ? 'none' : 'bytes',
-    'Content-Disposition': contentDisposition(inline ? 'inline' : 'attachment', item.name),
+    // A picture with a script in it keeps its type, so pages still show it, and is a download at its own address.
+    'Content-Disposition': contentDisposition(inline && showsAtOwnAddress(inline) ? 'inline' : 'attachment', item.name),
     'Cache-Control': 'private, no-cache',
     ETag: etag,
     'X-Content-Type-Options': 'nosniff',

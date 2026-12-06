@@ -1,6 +1,6 @@
 {
   "app": {
-    "description": "Notes, tasks, files, chat, habits, tools and a wiki in one place.",
+    "description": "Notes, tasks, files, chat, habits, tools, a wiki and projects in one place.",
     "tagline": "Your apps, in one place"
   },
   "common": {
@@ -218,7 +218,15 @@
     "replace": "Change"
   },
   "apps": {
-    "label": "Apps"
+    "label": "Apps",
+    "move": "Move {name}",
+    "drag": {
+      "instructions": "Press the space bar to pick up an app. Use the arrow keys to move it up or down. Press space again to drop it, or press escape to cancel.",
+      "pickedUp": "Picked up {name}.",
+      "moved": "{name} is at position {position} of {total}.",
+      "dropped": "Dropped {name} at position {position} of {total}.",
+      "canceled": "Moving canceled. {name} stays where it was."
+    }
   },
   "welcome": {
     "title": "Choose your apps",
@@ -243,5 +251,45 @@
   "adminNav": {
     "label": "Admin sections",
     "people": "People"
+  },
+  "uploads": {
+    "allFailed": "{count, plural, one {The upload failed} other {# uploads failed}}",
+    "calculating": "estimating…",
+    "cancel": "Cancel {name}",
+    "cancelAll": "Cancel all",
+    "cancelAllBody": "{count, plural, one {The file still going up stops, and what has arrived of it is thrown away.} other {The # files still going up stop, and what has arrived of them is thrown away.}} Files that finished stay.",
+    "cancelAllConfirm": "Cancel uploads",
+    "cancelAllTitle": "Cancel the uploads?",
+    "close": "Close",
+    "finished": "{count, plural, one {# file uploaded} other {# files uploaded}}",
+    "finishedDetail": "{size} in {minutes, plural, =0 {} one {# min } other {# min }}{seconds} s",
+    "hide": "Hide the files",
+    "label": "Uploads",
+    "left": {
+      "few": "almost done",
+      "seconds": "{count} s left",
+      "minutes": "{count} min left",
+      "hours": "{hours} h {minutes} min left"
+    },
+    "more": "{count, plural, one {and # more} other {and # more}}",
+    "offline": "Waiting for a connection",
+    "offlineDetail": "{sent} of {size} · carries on when you’re back online",
+    "pause": "Pause {name}",
+    "pauseAll": "Pause all",
+    "paused": "Uploads paused",
+    "remove": "Remove {name}",
+    "resume": "Resume {name}",
+    "resumeAll": "Resume all",
+    "retry": "Try {name} again",
+    "row": {
+      "done": "{size} · in {place}",
+      "paused": "Paused · {sent} of {size}",
+      "waiting": "Waiting · {size}",
+      "progress": "{sent} of {size}",
+      "tooLarge": "Too big: the limit is {max}"
+    },
+    "show": "Show the files",
+    "someFailed": "{done} uploaded, {failed} failed",
+    "uploading": "{count, plural, one {Uploading # file} other {Uploading # files}}"
   }
 }

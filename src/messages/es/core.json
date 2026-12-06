@@ -1,6 +1,6 @@
 {
   "app": {
-    "description": "Notas, tareas, archivos, chat, hábitos, herramientas y una wiki en un solo sitio.",
+    "description": "Notas, tareas, archivos, chat, hábitos, herramientas, una wiki y proyectos en un solo sitio.",
     "tagline": "Tus apps, en un solo sitio"
   },
   "common": {
@@ -218,7 +218,15 @@
     "replace": "Cambiar"
   },
   "apps": {
-    "label": "Apps"
+    "label": "Apps",
+    "move": "Mover {name}",
+    "drag": {
+      "instructions": "Pulsa la barra espaciadora para coger una app. Muévela hacia arriba o hacia abajo con las teclas de flecha. Vuelve a pulsar la barra espaciadora para soltarla, o pulsa Escape para cancelar.",
+      "pickedUp": "Has cogido {name}.",
+      "moved": "{name} está en la posición {position} de {total}.",
+      "dropped": "Has soltado {name} en la posición {position} de {total}.",
+      "canceled": "Movimiento cancelado. {name} sigue donde estaba."
+    }
   },
   "welcome": {
     "title": "Elige tus apps",
@@ -243,5 +251,45 @@
   "adminNav": {
     "label": "Secciones de administración",
     "people": "Personas"
+  },
+  "uploads": {
+    "allFailed": "{count, plural, one {La subida ha fallado} other {Han fallado # subidas}}",
+    "calculating": "calculando…",
+    "cancel": "Cancelar {name}",
+    "cancelAll": "Cancelar todo",
+    "cancelAllBody": "{count, plural, one {El archivo que se está subiendo se detiene y se descarta lo que ya ha llegado.} other {Los # archivos que se están subiendo se detienen y se descarta lo que ya ha llegado.}} Los que ya terminaron se quedan.",
+    "cancelAllConfirm": "Cancelar subidas",
+    "cancelAllTitle": "¿Cancelar las subidas?",
+    "close": "Cerrar",
+    "finished": "{count, plural, one {# archivo subido} other {# archivos subidos}}",
+    "finishedDetail": "{size} en {minutes, plural, =0 {} one {# min } other {# min }}{seconds} s",
+    "hide": "Ocultar los archivos",
+    "label": "Subidas",
+    "left": {
+      "few": "casi listo",
+      "seconds": "quedan {count} s",
+      "minutes": "quedan {count} min",
+      "hours": "quedan {hours} h {minutes} min"
+    },
+    "more": "{count, plural, one {y # más} other {y # más}}",
+    "offline": "Esperando conexión",
+    "offlineDetail": "{sent} de {size} · sigue en cuanto vuelvas a tener conexión",
+    "pause": "Pausar {name}",
+    "pauseAll": "Pausar todo",
+    "paused": "Subidas en pausa",
+    "remove": "Quitar {name}",
+    "resume": "Reanudar {name}",
+    "resumeAll": "Reanudar todo",
+    "retry": "Reintentar {name}",
+    "row": {
+      "done": "{size} · en {place}",
+      "paused": "En pausa · {sent} de {size}",
+      "waiting": "En espera · {size}",
+      "progress": "{sent} de {size}",
+      "tooLarge": "Demasiado grande: el máximo es {max}"
+    },
+    "show": "Mostrar los archivos",
+    "someFailed": "{done, plural, one {# subido} other {# subidos}}, {failed} con error",
+    "uploading": "{count, plural, one {Subiendo # archivo} other {Subiendo # archivos}}"
   }
 }

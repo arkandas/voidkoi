@@ -1,0 +1,287 @@
+// Projects: what an account builds, each with its stages, log, milestones, parts, files, releases, links and article.
+
+enum ProjectStage {
+  IDEA
+  DESIGN
+  BUILD
+  TEST
+  DONE
+}
+
+enum ProjectKind {
+  HARDWARE
+  FIRMWARE
+  SOFTWARE
+}
+
+enum ProjectEntryKind {
+  NOTE
+  DECISION
+  PROBLEM
+  /// The rest are written by the app as things happen.
+  STAGE
+  RELEASE
+  MILESTONE
+  HOLD
+  RESUME
+}
+
+enum ProjectPartStatus {
+  TO_ORDER
+  ORDERED
+  IN_STOCK
+}
+
+model Project {
+  id           Int                @id @default(autoincrement())
+  user_id      Int
+  name         String             @db.VarChar(120)
+  summary      String             @default("") @db.VarChar(300)
+  /// What it is and what it should do, in Markdown.
+  about        String             @default("")
+  kinds        ProjectKind[]
+  stage        ProjectStage       @default(IDEA)
+  /// The day it entered each stage. Null for one it has not reached.
+  idea_on      DateTime?          @db.Date
+  design_on    DateTime?          @db.Date
+  build_on     DateTime?          @db.Date
+  test_on      DateTime?          @db.Date
+  done_on      DateTime?          @db.Date
+  /// Set while it is on hold.
+  hold_since   DateTime?          @db.Date
+  hold_reason  String?            @db.VarChar(200)
+  target_on    DateTime?          @db.Date
+  /// What its parts may cost, in the account's currency.
+  budget       Decimal?           @db.Decimal(12, 2)
+  tags         String[]           @default([])
+  /// The columns its parts list shows, in order. Empty: the ones its parts have something in.
+  part_columns String[]           @default([])
+  /// One of its pictures, shown on its card.
+  cover_id     Int?               @unique
+  pinned       Boolean            @default(false)
+  /// The last time anything in it changed: the project itself, its log, its parts.
+  activity_at  DateTime           @default(now())
+  archived_at  DateTime?
+  deleted_at   DateTime?
+  created_at   DateTime           @default(now())
+  updated_at   DateTime           @updatedAt
+  user         User               @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  cover        ProjectFile?       @relation("ProjectCover", fields: [cover_id], references: [id], onDelete: SetNull)
+  milestones   ProjectMilestone[]
+  entries      ProjectEntry[]
+  parts        ProjectPart[]
+  files        ProjectFile[]      @relation("ProjectFiles")
+  folders      ProjectFolder[]
+  releases     ProjectRelease[]
+  links        ProjectLink[]
+  article      ProjectArticle?
+
+  @@index([user_id, deleted_at, archived_at])
+  @@map("projects_projects")
+}
+
+model ProjectMilestone {
+  id         Int            @id @default(autoincrement())
+  project_id Int
+  stage      ProjectStage
+  title      String         @db.VarChar(200)
+  due_on     DateTime?      @db.Date
+  /// The day it was reached. Null while it is open.
+  done_on    DateTime?      @db.Date
+  position   Int            @default(0)
+  created_at DateTime       @default(now())
+  updated_at DateTime       @updatedAt
+  project    Project        @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  entries    ProjectEntry[]
+
+  @@index([project_id])
+  @@map("projects_milestones")
+}
+
+/// A line of a project's log: something its owner wrote, or something the app noted.
+model ProjectEntry {
+  id           Int                @id @default(autoincrement())
+  project_id   Int
+  kind         ProjectEntryKind
+  /// The day it is about.
+  day          DateTime           @db.Date
+  text         String             @default("")
+  /// For a change of stage: the stage it moved to.
+  stage        ProjectStage?
+  /// A problem, once it is solved.
+  solved       Boolean            @default(false)
+  /// The milestone or the release an entry of the app is about. The entry goes with it.
+  milestone_id Int?
+  release_id   Int?
+  created_at   DateTime           @default(now())
+  updated_at   DateTime           @updatedAt
+  project      Project            @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  milestone    ProjectMilestone?  @relation(fields: [milestone_id], references: [id], onDelete: Cascade)
+  release      ProjectRelease?    @relation(fields: [release_id], references: [id], onDelete: Cascade)
+  files        ProjectEntryFile[]
+
+  @@index([project_id, day(sort: Desc), id(sort: Desc)])
+  @@index([milestone_id])
+  @@index([release_id])
+  @@map("projects_entries")
+}
+
+/// A file kept with a project, on disk under its storage key.
+/// A folder for a project's files. Folders nest, and one goes with everything in it.
+model ProjectFolder {
+  id         Int             @id @default(autoincrement())
+  project_id Int
+  /// The folder it is in. Null at the top of the project's files.
+  parent_id  Int?
+  name       String          @db.VarChar(255)
+  created_at DateTime        @default(now())
+  project    Project         @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  parent     ProjectFolder?  @relation("ProjectFolderTree", fields: [parent_id], references: [id], onDelete: Cascade)
+  children   ProjectFolder[] @relation("ProjectFolderTree")
+  files      ProjectFile[]
+
+  @@index([project_id, parent_id])
+  @@map("projects_folders")
+}
+
+model ProjectFile {
+  id            Int                  @id @default(autoincrement())
+  project_id    Int
+  /// The folder it is in. Null at the top of the project's files.
+  folder_id     Int?
+  name          String               @db.VarChar(255)
+  size          BigInt
+  mime          String?              @db.VarChar(255)
+  storage_key   String               @unique
+  has_thumbnail Boolean              @default(false)
+  width         Int?
+  height        Int?
+  created_at    DateTime             @default(now())
+  project       Project              @relation("ProjectFiles", fields: [project_id], references: [id], onDelete: Cascade)
+  folder        ProjectFolder?       @relation(fields: [folder_id], references: [id], onDelete: Cascade)
+  cover_of      Project?             @relation("ProjectCover")
+  entries       ProjectEntryFile[]
+  releases      ProjectReleaseFile[]
+
+  @@index([project_id])
+  @@index([folder_id])
+  @@map("projects_files")
+}
+
+model ProjectEntryFile {
+  entry_id Int
+  file_id  Int
+  position Int          @default(0)
+  entry    ProjectEntry @relation(fields: [entry_id], references: [id], onDelete: Cascade)
+  file     ProjectFile  @relation(fields: [file_id], references: [id], onDelete: Cascade)
+
+  @@id([entry_id, file_id])
+  @@index([file_id])
+  @@map("projects_entry_files")
+}
+
+model ProjectPart {
+  id           Int               @id @default(autoincrement())
+  project_id   Int
+  /// What it is, or a component's value: "10k".
+  name         String            @db.VarChar(200)
+  /// Where it sits on the board: "R1, R5, R13". A board can have many of one part.
+  reference    String            @default("") @db.VarChar(2000)
+  /// Its package or footprint: "0402".
+  footprint    String            @default("") @db.VarChar(160)
+  quantity     Int               @default(1)
+  /// The price of one, in the account's currency.
+  unit_price   Decimal           @default(0) @db.Decimal(12, 4)
+  supplier     String            @default("") @db.VarChar(80)
+  /// The supplier's own number for it: "C25744".
+  part_number  String            @default("") @db.VarChar(80)
+  manufacturer String            @default("") @db.VarChar(120)
+  /// The manufacturer's number for it.
+  mpn          String            @default("") @db.VarChar(120)
+  url          String?           @db.VarChar(500)
+  notes        String            @default("") @db.VarChar(500)
+  status       ProjectPartStatus @default(TO_ORDER)
+  position     Int               @default(0)
+  created_at   DateTime          @default(now())
+  updated_at   DateTime          @updatedAt
+  project      Project           @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@index([project_id])
+  @@map("projects_parts")
+}
+
+/// A board revision or a version of the software, with what changed and its files.
+model ProjectRelease {
+  id          Int                  @id @default(autoincrement())
+  project_id  Int
+  name        String               @db.VarChar(120)
+  kind        ProjectKind
+  /// The day it came out. Null while it is only planned.
+  released_on DateTime?            @db.Date
+  planned_on  DateTime?            @db.Date
+  /// What changed, in Markdown.
+  notes       String               @default("")
+  created_at  DateTime             @default(now())
+  updated_at  DateTime             @updatedAt
+  project     Project              @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  files       ProjectReleaseFile[]
+  entries     ProjectEntry[]
+
+  @@index([project_id])
+  @@map("projects_releases")
+}
+
+model ProjectReleaseFile {
+  release_id Int
+  file_id    Int
+  release    ProjectRelease @relation(fields: [release_id], references: [id], onDelete: Cascade)
+  file       ProjectFile    @relation(fields: [file_id], references: [id], onDelete: Cascade)
+
+  @@id([release_id, file_id])
+  @@index([file_id])
+  @@map("projects_release_files")
+}
+
+/// Somewhere a project points to: its repository, a datasheet, a board in Tasks.
+model ProjectLink {
+  id         Int      @id @default(autoincrement())
+  project_id Int
+  label      String   @db.VarChar(120)
+  url        String   @db.VarChar(500)
+  position   Int      @default(0)
+  created_at DateTime @default(now())
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@index([project_id])
+  @@map("projects_links")
+}
+
+/// The long write-up of a project, in Markdown.
+model ProjectArticle {
+  project_id Int      @id
+  title      String   @default("") @db.VarChar(200)
+  content    String   @default("")
+  updated_at DateTime @updatedAt
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@map("projects_articles")
+}
+
+/// What an account picked in Settings: the currency its parts are priced in.
+/// What an administrator sets for every account's projects.
+model ProjectAdminSettings {
+  id               Int      @id @default(1)
+  /// The biggest file a project takes. Null: any size.
+  max_upload_bytes BigInt?
+  updated_at       DateTime @updatedAt
+
+  @@map("projects_admin_settings")
+}
+
+model ProjectSettings {
+  user_id  Int    @id
+  currency String @db.VarChar(3)
+  user     User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("projects_settings")
+}

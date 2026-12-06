@@ -14,7 +14,7 @@ import { api } from '@/lib/api';
 import type { PreparedAvatar } from '@/lib/avatar-image';
 import { useApiError } from '@/lib/use-api-error';
 import { LIMITS } from '@/lib/validate';
-import { isAppId } from '@/modules/registry';
+import { cleanAppKeys, isAppId } from '@/modules/registry';
 
 function PictureCard() {
   const t = useTranslations('settings.picture');
@@ -175,7 +175,8 @@ function AppsCard() {
   const apiError = useApiError();
   const [apps, setApps] = useState(me.apps);
   const [saving, setSaving] = useState(false);
-  const changed = [...apps].sort().join() !== [...me.apps].sort().join();
+  // The order counts: it is the order of the rail.
+  const changed = cleanAppKeys(apps).join() !== cleanAppKeys(me.apps).join();
 
   const save = async (): Promise<void> => {
     setSaving(true);
@@ -195,7 +196,7 @@ function AppsCard() {
     <Card>
       <CardTitle>{t('title')}</CardTitle>
       <div className="mt-4">
-        <AppPicker value={apps} onChange={setApps} disabled={saving} />
+        <AppPicker value={apps} onChange={setApps} disabled={saving} sortable />
       </div>
       <div className="mt-4 flex justify-end">
         <Button onClick={() => void save()} disabled={saving || !changed || !apps.some(isAppId)}>

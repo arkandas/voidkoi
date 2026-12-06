@@ -28,7 +28,7 @@ voidkoi for Mac wraps a single voidkoi server in a native macOS window
 | File | Close Window (⌘W), Print (⌘P) |
 | Edit | Standard macOS editing commands. Find (⌘F) focuses the page's search box |
 | View | Actual Size (⌘0), Zoom In (⌘+), Zoom Out (⌘-), Enter Full Screen |
-| Go | Back (⌘[), Forward (⌘]), Reload (⌘R), app navigation (⌘1 through ⌘7), Settings, Admin |
+| Go | Back (⌘[), Forward (⌘]), Reload (⌘R), the account's apps in the order set in Settings (⌘1 through ⌘9), Settings, Admin |
 | Window, Help | Standard macOS menus |
 
 Sign Out clears the cookies, local storage and caches this Mac keeps for the server and its OpenID Connect provider. It then returns to the sign-in page.
@@ -124,6 +124,14 @@ await window.webkit.messageHandlers.voidkoi.postMessage({ type: 'badge', count: 
 ```
 
 `count: 0` clears the badge. A message without `count` shows a dot. `navigator.setAppBadge()` and `navigator.clearAppBadge()` work the same way.
+
+### Apps
+
+```js
+await window.webkit.messageHandlers.voidkoi.postMessage({ type: 'apps', apps: ['notes', 'projects', 'files'] });
+```
+
+The Go menu and the Dock menu list these apps in this order. The app keeps the list between launches. Both menus list every app before the first message and after Sign Out.
 
 ### Page changes inside the app
 

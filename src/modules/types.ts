@@ -1,6 +1,6 @@
 /** What every app tells the suite about itself. */
 
-export const APP_IDS = ['notes', 'tasks', 'files', 'utilikit', 'habits', 'talk', 'wiki'] as const;
+export const APP_IDS = ['notes', 'tasks', 'files', 'utilikit', 'habits', 'talk', 'wiki', 'projects'] as const;
 
 export type AppId = (typeof APP_IDS)[number];
 

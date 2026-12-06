@@ -156,7 +156,7 @@ describe('avatar identities', () => {
 });
 
 // Each app's own accent, set where `data-app` names it, against the shared neutrals.
-const APPS = ['notes', 'tasks', 'files', 'talk', 'habits', 'utilikit', 'wiki'];
+const APPS = ['notes', 'tasks', 'files', 'talk', 'habits', 'utilikit', 'wiki', 'projects'];
 const involvesAccent = ([fg, bg]: [string, string, string]) => fg.startsWith('accent') || bg.startsWith('accent');
 /** File extensions and stars on a selected row are Files' own: other apps don't put them on their accent. */
 const ownTo = (app: string) => ([fg]: [string, string, string]) => app === 'files' || !(fg.startsWith('kind-') || fg === 'star');
