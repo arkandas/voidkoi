@@ -177,6 +177,12 @@ export const urls = {
   file: (id: number) => `/api/projects/files/${id}`,
   fileDownload: (id: number) => `/api/projects/files/${id}?download`,
   thumb: (id: number) => `/api/projects/files/${id}/thumb`,
+  /** The copy the page shows of a photo no browser shows as it is. */
+  preview: (id: number) => `/api/projects/files/${id}/preview`,
+  /** What the player needs to know about a video or a sound. */
+  media: (id: number) => `/api/projects/files/${id}/media`,
+  /** A video or a sound converted by the server as it plays, from `start` seconds. */
+  stream: (id: number, start: number) => `/api/projects/files/${id}/stream${start > 0 ? `?t=${start}` : ''}`,
   articleExport: (projectId: number) => `/api/projects/${projectId}/article/export`,
   allFiles: (projectId: number) => `/api/projects/${projectId}/download`,
   /** A folder as one zip, with the folders inside it. */

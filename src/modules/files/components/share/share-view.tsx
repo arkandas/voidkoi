@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { FileTile, isPage, PlayBadge } from '@/modules/files/components/file-icon';
+import { FileTile, pictureFit, PlayBadge } from '@/modules/files/components/file-icon';
 import { FileName } from '@/modules/files/components/file-name';
 import { linkSource, Viewer, type ViewerSource } from '@/modules/files/components/viewer';
 import { AuthSpinner } from '@/components/layout/auth-card';
@@ -17,7 +17,7 @@ import { api, download, urls } from '@/modules/files/lib/api';
 import type { ItemDto, PublicShare } from '@/modules/files/lib/api-types';
 import { ApiError } from '@/lib/error-codes';
 import { cn } from '@/lib/cn';
-import { fileKind, previewKind } from '@/lib/file-types';
+import { fileKind, isDrawing, previewKind } from '@/lib/file-types';
 import { formatBytes, formatDate, formatDateTime } from '@/lib/format';
 import { sortItems } from '@/modules/files/lib/sort';
 import { useStoredState } from '@/lib/use-stored-state';
@@ -189,7 +189,10 @@ function ShareScreen({ token }: { token: string }) {
   const folder = share.folder ?? share.root;
   const files = items.filter(item => item.kind === 'file');
   const go = (id: number | null) => router.push(`/s/${token}${id && id !== share.root.id ? `?folder=${id}` : ''}`);
-  const view = chosenView === 'auto' ? (items.some(item => item.hasThumbnail) ? 'grid' : 'list') : chosenView;
+  // A file's small picture. An SVG is its own: it scales to any box, and the server never draws one.
+  const thumb = (item: ItemDto): string | null =>
+    item.hasThumbnail ? urls.linkThumbnail(token, item) : item.kind === 'file' && isDrawing(item.mime) ? urls.linkContent(token, item.id) : null;
+  const view = chosenView === 'auto' ? (items.some(item => thumb(item) !== null) ? 'grid' : 'list') : chosenView;
   const open = (item: ItemDto): void => {
     if (item.kind === 'folder') go(item.id);
     else setViewing({ items: files, index: files.findIndex(file => file.id === item.id) });
@@ -260,7 +263,7 @@ function ShareScreen({ token }: { token: string }) {
       ) : view === 'grid' ? (
         <ul className="themed-scroll grid max-h-[60dvh] grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3 overflow-y-auto p-3">
           {items.map(item => {
-            const picture = item.hasThumbnail ? urls.linkThumbnail(token, item) : null;
+            const picture = thumb(item);
             return (
               <li key={item.id}>
                 <div
@@ -281,7 +284,7 @@ function ShareScreen({ token }: { token: string }) {
                           loading="lazy"
                           decoding="async"
                           draggable={false}
-                          className={cn('size-full object-cover', isPage(fileKind(item.mime, item.name)) && 'object-left-top')}
+                          className={cn('size-full', pictureFit(item.mime, item.name), isDrawing(item.mime) && 'p-1')}
                         />
                         {fileKind(item.mime, item.name) === 'video' ? <PlayBadge large /> : null}
                       </>
@@ -321,7 +324,7 @@ function ShareScreen({ token }: { token: string }) {
                   kind={item.kind}
                   mime={item.mime}
                   name={item.name}
-                  thumbnail={item.hasThumbnail ? urls.linkThumbnail(token, item) : null}
+                  thumbnail={thumb(item)}
                 />
                 <div className="min-w-0 flex-1">
                   <FileName name={item.name} folder={item.kind === 'folder'} className="font-semibold text-ink" />

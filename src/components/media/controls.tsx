@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 
-import type { MediaInfoDto } from '@/modules/files/lib/api-types';
+import type { MediaInfoDto } from '@/lib/media-info';
 import { cn } from '@/lib/cn';
 
 /** "1:05", or "1:02:05" past an hour. "--:--" when unknown. */

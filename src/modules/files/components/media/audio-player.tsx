@@ -18,7 +18,7 @@ import type { ItemDto, MediaInfoDto } from '@/modules/files/lib/api-types';
 import { cn } from '@/lib/cn';
 import { playsDirectly, previewKind } from '@/lib/file-types';
 
-import { formatTime, PlayerButton, SeekBar, storeVolume, storedVolume, useMediaInfo } from './controls';
+import { formatTime, PlayerButton, SeekBar, storeVolume, storedVolume, useMediaInfo } from '@/components/media/controls';
 
 const STEP = 15;
 
@@ -303,7 +303,7 @@ export function AudioPanel({
   onTrack(item: ItemDto): void;
   compact?: boolean;
 }) {
-  const t = useTranslations('files.player');
+  const t = useTranslations('player');
   const player = useAudioPlayer();
   const info = useMediaInfo(source.media(item));
   const tracks = useMemo(() => items.filter(entry => previewKind(entry.mime, entry.name) === 'audio'), [items]);
@@ -426,7 +426,7 @@ export function AudioPanel({
 
 /** The song playing, at the bottom of the app: it plays on while you look around. */
 export function MiniPlayer({ className }: { className?: string }) {
-  const t = useTranslations('files.player');
+  const t = useTranslations('player');
   const player = useAudioPlayer();
   if (!player?.current) return null;
   const { current, info, cover, duration, time } = player;

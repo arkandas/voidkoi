@@ -8,10 +8,10 @@ import type { ReactNode } from 'react';
 import { Markdown } from '@/components/markdown';
 import { ActionMenu, Badge, type MenuAction } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { Thumb, useFormat } from '@/modules/projects/components/bits';
+import { pictureFit, Thumb, useFormat } from '@/modules/projects/components/bits';
 import { urls } from '@/modules/projects/lib/api';
 import type { EntryDto, FileDto, ProjectRef, WrittenKind } from '@/modules/projects/lib/api-types';
-import { isPicture } from '@/modules/projects/lib/file-groups';
+import { isPicture, isViewable } from '@/modules/projects/lib/file-groups';
 import { projectHref } from '@/modules/projects/lib/routes';
 
 import { FileChip } from './file-chip';
@@ -71,6 +71,8 @@ export function EntryView({ entry, project, onPicture, actions }: EntryViewProps
   const Icon = WRITTEN_ICONS[entry.kind];
   const pictures = entry.files.filter(isPicture);
   const others = entry.files.filter(file => !isPicture(file));
+  // What the viewer pages through from this entry: its pictures, its videos and its sounds.
+  const viewable = entry.files.filter(isViewable);
 
   return (
     <article className="relative grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-3">
@@ -124,12 +126,12 @@ export function EntryView({ entry, project, onPicture, actions }: EntryViewProps
               <button
                 key={file.id}
                 type="button"
-                onClick={() => onPicture?.(file, pictures)}
+                onClick={() => onPicture?.(file, viewable)}
                 aria-label={file.name}
                 title={file.name}
                 className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted ring-1 ring-black/10 transition-opacity ring-inset hover:opacity-90 focus:outline-hidden focus-visible:ring-4 focus-visible:ring-accent/40 dark:ring-white/10"
               >
-                <img src={urls.thumb(file.id)} alt="" loading="lazy" decoding="async" draggable={false} className="size-full object-cover" />
+                <img src={urls.thumb(file.id)} alt="" loading="lazy" decoding="async" draggable={false} className={cn('size-full', pictureFit(file))} />
               </button>
             ))}
           </div>
@@ -138,7 +140,7 @@ export function EntryView({ entry, project, onPicture, actions }: EntryViewProps
         {others.length > 0 ? (
           <div className="mt-2.5 flex flex-wrap gap-2">
             {others.map(file => (
-              <FileChip key={file.id} file={file} />
+              <FileChip key={file.id} file={file} onOpen={onPicture && isViewable(file) ? () => onPicture(file, viewable) : undefined} />
             ))}
           </div>
         ) : null}

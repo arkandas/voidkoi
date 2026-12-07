@@ -1,6 +1,6 @@
 import type { Item } from '@/generated/prisma/client'
 import { playsDirectly, previewKind } from '@/lib/file-types'
-import { probe, startStream, streamType } from '@/modules/files/lib/playback'
+import { probe, startStream, streamType } from '@/lib/playback'
 import { storagePath } from '@/lib/storage'
 
 /** The player's routes, for signed-in people and for links alike. */

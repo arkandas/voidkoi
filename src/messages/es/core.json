@@ -291,5 +291,25 @@
     "show": "Mostrar los archivos",
     "someFailed": "{done, plural, one {# subido} other {# subidos}}, {failed} con error",
     "uploading": "{count, plural, one {Subiendo # archivo} other {Subiendo # archivos}}"
+  },
+  "player": {
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "seek": "Posición",
+    "back": "Retroceder {seconds} segundos",
+    "forward": "Avanzar {seconds} segundos",
+    "mute": "Silenciar",
+    "unmute": "Activar sonido",
+    "volume": "Volumen",
+    "speed": "Velocidad",
+    "pictureInPicture": "Imagen en imagen",
+    "fullScreen": "Pantalla completa",
+    "exitFullScreen": "Salir de pantalla completa",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "close": "Detener",
+    "nowPlaying": "Reproduciendo",
+    "cantPlay": "No se ha podido reproducir este archivo.",
+    "download": "Descargar"
   }
 }

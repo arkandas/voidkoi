@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import { Readable } from 'node:stream'
 import { MEDIA_DEMUXERS } from '@/lib/media-input'
-import { has } from '@/modules/files/lib/media'
+import { has } from '@/lib/media-tools'
 
 /**
  * Videos and audio a browser can't play as they are, played through ffmpeg:

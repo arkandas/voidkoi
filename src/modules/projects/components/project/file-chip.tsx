@@ -7,21 +7,22 @@ import { FileIcon, kindColor } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { fileKind } from '@/lib/file-types';
 import { formatBytes } from '@/lib/format';
+import { pictureFit } from '@/modules/projects/components/bits';
 import { urls } from '@/modules/projects/lib/api';
 import type { FileDto } from '@/modules/projects/lib/api-types';
-import { isPicture } from '@/modules/projects/lib/file-groups';
+import { hasMiniature } from '@/modules/projects/lib/file-groups';
 
 /**
  * A file named in a line: its icon, its name and its size. It opens the file,
- * or with `onRemove` it is something still being attached, with a way to take
- * it off again.
+ * through `onOpen` when the page has its own way to show it. With `onRemove`
+ * it is something still being attached, with a way to take it off again.
  */
-export function FileChip({ file, onRemove, removeLabel }: { file: FileDto; onRemove?(): void; removeLabel?: string }) {
+export function FileChip({ file, onRemove, removeLabel, onOpen }: { file: FileDto; onRemove?(): void; removeLabel?: string; onOpen?(): void }) {
   const locale = useLocale();
   const body = (
     <>
-      {isPicture(file) ? (
-        <img src={urls.thumb(file.id)} alt="" className="-ml-1 size-[22px] shrink-0 rounded-[5px] object-cover" />
+      {hasMiniature(file) ? (
+        <img src={urls.thumb(file.id)} alt="" className={cn('-ml-1 size-[22px] shrink-0 rounded-[5px]', pictureFit(file))} />
       ) : (
         <FileIcon mime={file.mime} name={file.name} size={15} className={kindColor(fileKind(file.mime, file.name)) ?? 'text-ink-muted'} />
       )}
@@ -47,12 +48,20 @@ export function FileChip({ file, onRemove, removeLabel }: { file: FileDto; onRem
       </span>
     );
   }
+  const link = 'transition-colors hover:border-line-strong focus:outline-hidden focus-visible:ring-4 focus-visible:ring-accent/25';
+  if (onOpen) {
+    return (
+      <button type="button" onClick={onOpen} className={cn(shape, link, 'cursor-pointer')}>
+        {body}
+      </button>
+    );
+  }
   return (
     <a
       href={urls.file(file.id)}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn(shape, 'transition-colors hover:border-line-strong focus:outline-hidden focus-visible:ring-4 focus-visible:ring-accent/25')}
+      className={cn(shape, link)}
     >
       {body}
     </a>

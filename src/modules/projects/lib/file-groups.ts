@@ -1,4 +1,4 @@
-import { typeFor } from '@/lib/file-types';
+import { isDrawing as isSvg, previewKind, typeFor } from '@/lib/file-types';
 
 /** The groups a project's files are shown in, in order. */
 export const FILE_GROUPS = ['photos', 'videos', 'design', 'firmware', 'documents'] as const;
@@ -35,4 +35,29 @@ export function fileGroup(name: string, mime: string | null): FileGroup {
 /** Whether the page can show it as a picture. */
 export function isPicture(file: { mime: string | null; thumbnail: boolean }): boolean {
   return file.thumbnail && (file.mime ?? '').startsWith('image/');
+}
+
+/** Whether the page plays it as a video. */
+export function isVideo(file: { mime: string | null; name: string }): boolean {
+  return previewKind(file.mime, file.name) === 'video';
+}
+
+/** Whether the page plays it as a sound. */
+export function isAudio(file: { mime: string | null; name: string }): boolean {
+  return previewKind(file.mime, file.name) === 'audio';
+}
+
+/** Whether it opens in the page's viewer: a picture to look at, or a video or a sound to play. */
+export function isViewable(file: { mime: string | null; name: string; thumbnail: boolean }): boolean {
+  return isPicture(file) || isVideo(file) || isAudio(file);
+}
+
+/** Whether the page has a small picture to show for it: a picture, or a video with a frame. */
+export function hasMiniature(file: { mime: string | null; name: string; thumbnail: boolean }): boolean {
+  return file.thumbnail && (isPicture(file) || isVideo(file));
+}
+
+/** Whether it is a drawing that scales to any size, an SVG. The page shows one whole and on white, where a photo fills its box. */
+export function isDrawing(file: { mime: string | null }): boolean {
+  return isSvg(file.mime);
 }

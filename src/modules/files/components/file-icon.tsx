@@ -1,14 +1,19 @@
-import { Play } from 'lucide-react';
-
+import { PlayBadge } from '@/components/media/play-badge';
 import { FileIcon, kindColor } from '@/components/ui/file-icon';
 import { cn } from '@/lib/cn';
-import { fileKind, type FileKind } from '@/lib/file-types';
+import { fileKind, isDrawing, type FileKind } from '@/lib/file-types';
 
-export { FileIcon, kindColor };
+export { FileIcon, kindColor, PlayBadge };
 
 /** Thumbnails that are pages, shown from the top: PDFs and text. */
 export function isPage(kind: FileKind): boolean {
   return kind === 'pdf' || kind === 'text' || kind === 'code';
+}
+
+/** How a file's picture sits in its box: a photo fills it, a page shows from its top, and a drawing that scales shows whole on white. */
+export function pictureFit(mime: string | null, name: string): string {
+  if (isDrawing(mime)) return 'bg-white object-contain p-0.5';
+  return cn('object-cover', isPage(fileKind(mime, name)) && 'object-left-top');
 }
 
 /** The square a file's icon sits on: the accent for folders, quieter for files. */
@@ -44,24 +49,13 @@ export function FileTile({
             loading="lazy"
             decoding="async"
             draggable={false}
-            className={cn('size-full object-cover', isPage(fileKind(mime, name)) && 'object-left-top')}
+            className={cn('size-full', pictureFit(mime, name))}
           />
           {kind === 'file' && fileKind(mime, name) === 'video' ? <PlayBadge /> : null}
         </>
       ) : (
         <FileIcon kind={kind} mime={mime} name={name} />
       )}
-    </span>
-  );
-}
-
-/** Over a video's thumbnail, so it doesn't pass for a photo. Its parent must be positioned. */
-export function PlayBadge({ large = false }: { large?: boolean }) {
-  return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-      <span className={cn('flex items-center justify-center rounded-full bg-black/55 text-white', large ? 'size-11' : 'size-5')}>
-        <Play size={large ? 20 : 10} fill="currentColor" className="translate-x-px" />
-      </span>
     </span>
   );
 }

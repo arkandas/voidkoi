@@ -1,107 +1,17 @@
-import { spawn } from 'node:child_process'
 import { mkdtemp, open, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, posix } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
-import decodeHeic from 'heic-decode'
 import { MEDIA_DEMUXERS } from '@/lib/media-input'
+import { FRAME_EDGE, has, MAX_IMAGE_BYTES, run } from '@/lib/media-tools'
 
 /**
- * Pictures from files the image library can't read on its own: HEIC photos,
- * through their own decoder; videos and the album art in songs, through
- * ffmpeg; PDFs, through poppler's pdftoppm, the last two only when the server
- * has them; the covers of books, from inside the EPUB; and text files, drawn
- * as a page with their first lines.
+ * Pictures from files the image library can't read on its own: the album art
+ * in songs, through ffmpeg; PDFs, through poppler's pdftoppm, both only when
+ * the server has them; the covers of books, from inside the EPUB; and text
+ * files, drawn as a page with their first lines. A frame from a video comes
+ * from `@/lib/media-tools`, and a HEIC photo's pixels from `@/lib/heic`.
  */
-
-export interface Pixels {
-  /** RGBA, four bytes a pixel. */
-  data: Uint8ClampedArray
-  width: number
-  height: number
-}
-
-/** The picture in a HEIC or HEIF file, upright. */
-/** The most pixels a HEIC photo may have to be decoded: past the largest phone cameras, short of filling memory. */
-const MAX_HEIC_PIXELS = 200_000_000
-
-/** A HEIC photo's pixels, measured before anything is decoded, so a giant one is refused for free. */
-export async function heicPixels(path: string): Promise<Pixels> {
-  const images = await decodeHeic.all({ buffer: await readFile(path) })
-  try {
-    const first = images[0]
-    if (!first || first.width * first.height > MAX_HEIC_PIXELS) throw new Error('The HEIC picture is too large to decode')
-    const { data, width, height } = await first.decode()
-    return { data, width, height }
-  } finally {
-    images.dispose()
-  }
-}
-
-/** Frames and pages are taken this big at most: twice the thumbnail, for sharp screens. */
-const FRAME_EDGE = 960
-
-
-const TIMEOUT_MS = 30_000
-const MAX_IMAGE_BYTES = 32 * 1024 * 1024
-
-const tools = new Map<string, Promise<boolean>>()
-
-/** Whether a command-line tool can be run. Asked once each: they don't come or go while the server runs. */
-export function has(command: string, versionFlag: string): Promise<boolean> {
-  let found = tools.get(command)
-  if (!found) {
-    found = new Promise(resolve => {
-      const child = spawn(command, [versionFlag], { stdio: 'ignore' })
-      child.on('error', () => resolve(false))
-      child.on('close', code => resolve(code === 0))
-    })
-    tools.set(command, found)
-  }
-  return found
-}
-
-/** Run a tool with a time limit. What it printed when it succeeded, else null. */
-function run(command: string, args: string[]): Promise<Buffer | null> {
-  return new Promise(resolve => {
-    const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'ignore'] })
-    const chunks: Buffer[] = []
-    let size = 0
-    const timer = setTimeout(() => child.kill('SIGKILL'), TIMEOUT_MS)
-    child.stdout.on('data', (chunk: Buffer) => {
-      size += chunk.length
-      if (size > MAX_IMAGE_BYTES) child.kill('SIGKILL')
-      else chunks.push(chunk)
-    })
-    child.on('error', () => {
-      clearTimeout(timer)
-      resolve(null)
-    })
-    child.on('close', code => {
-      clearTimeout(timer)
-      resolve(code === 0 && size <= MAX_IMAGE_BYTES ? Buffer.concat(chunks) : null)
-    })
-  })
-}
-
-async function frameAt(path: string, seconds: string): Promise<Buffer | null> {
-  const frame = await run('ffmpeg', [
-    '-hide_banner', '-loglevel', 'error', '-nostdin',
-    '-protocol_whitelist', 'file',
-    '-format_whitelist', MEDIA_DEMUXERS,
-    '-ss', seconds, '-i', path,
-    '-frames:v', '1', '-an', '-sn', '-dn',
-    '-vf', `scale=${FRAME_EDGE}:${FRAME_EDGE}:force_original_aspect_ratio=decrease`,
-    '-f', 'image2pipe', '-c:v', 'png', 'pipe:1',
-  ])
-  return frame && frame.length > 0 ? frame : null
-}
-
-/** A frame a second into a video, or its first one when it is shorter, as PNG. Null without ffmpeg. */
-export async function videoFrame(path: string): Promise<Buffer | null> {
-  if (!(await has('ffmpeg', '-version'))) return null
-  return (await frameAt(path, '1')) ?? (await frameAt(path, '0'))
-}
 
 /** The album art in a song, as PNG. Null without ffmpeg, or for a song without any. */
 export async function audioCover(path: string): Promise<Buffer | null> {

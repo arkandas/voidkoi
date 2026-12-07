@@ -11,7 +11,9 @@ import type {
   ProjectSummary,
   ReleaseDto,
 } from '@/modules/projects/lib/api-types';
+import { needsPreview } from '@/lib/file-types';
 import { isPartColumn } from '@/modules/projects/lib/part-columns';
+import { miniatureOf } from '@/modules/projects/lib/serving';
 import { dayOf } from '@/modules/projects/lib/validate';
 
 /** Rows as the API sends them. Server only: it reads Prisma's rows. */
@@ -68,7 +70,8 @@ export function fileDto(file: ProjectFile): FileDto {
     name: file.name,
     size: Number(file.size),
     mime: file.mime,
-    thumbnail: file.has_thumbnail,
+    thumbnail: miniatureOf(file.mime, file.has_thumbnail) !== null,
+    preview: needsPreview(file.mime) && file.has_thumbnail,
     width: file.width,
     height: file.height,
     createdAt: file.created_at.toISOString(),

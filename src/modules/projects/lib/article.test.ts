@@ -66,6 +66,19 @@ describe('exportArticle', () => {
   });
 });
 
+describe('a photo shown as its copy', () => {
+  it('counts the copy as the file it is a copy of', () => {
+    expect(articleFileIds('![bench](/api/projects/files/7/preview) and [the file](/api/projects/files/7)')).toEqual([7]);
+  });
+
+  it('leaves under the name it is given, wherever the article named it from', () => {
+    const exported = exportArticle('Bench', '![bench](/api/projects/files/7/preview)\n\n![again](/api/projects/files/7)', [{ id: 7, name: 'IMG_0042.webp' }]);
+    expect(exported.markdown).toContain('![bench](media/img-0042.webp)');
+    expect(exported.markdown).toContain('![again](media/img-0042.webp)');
+    expect(exported.media).toEqual([{ id: 7, path: 'media/img-0042.webp' }]);
+  });
+});
+
 describe('wordCount', () => {
   it('counts words and skips the marks of Markdown', () => {
     expect(wordCount('')).toBe(0);

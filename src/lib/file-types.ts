@@ -239,6 +239,15 @@ export function inlineType(mime: string | null | undefined, name: string): strin
 const SCRIPTABLE = new Set(['image/svg+xml'])
 
 /**
+ * Whether a file is a drawing that scales to any size, an SVG. A page shows
+ * one whole, from its own bytes inside a picture, where nothing in it runs.
+ * The server never draws one itself.
+ */
+export function isDrawing(mime: string | null | undefined): boolean {
+  return (mime ?? '').split(';')[0]!.trim().toLowerCase() === 'image/svg+xml'
+}
+
+/**
  * Whether a file sent with this Content-Type may be shown at its own address.
  * One that could run as this site is only ever downloaded there, whatever
  * policy the response carries. It still shows where a page puts it in a

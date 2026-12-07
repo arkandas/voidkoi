@@ -4,13 +4,14 @@ import { Check, CircuitBoard, CodeXml, Cpu, type LucideIcon } from 'lucide-react
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
+import { PlayBadge } from '@/components/media/play-badge';
 import { Badge, FileIcon, kindColor } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { fileKind, typeFor } from '@/lib/file-types';
 import { useProjects } from '@/modules/projects/components/projects-context';
 import { urls } from '@/modules/projects/lib/api';
 import { STAGES, type Day, type FileDto, type Kind, type ProjectRef, type Stage } from '@/modules/projects/lib/api-types';
-import { isPicture } from '@/modules/projects/lib/file-groups';
+import { hasMiniature, isDrawing, isVideo } from '@/modules/projects/lib/file-groups';
 import { formatDay } from '@/modules/projects/lib/format';
 import { formatLineTotal, formatMoney, formatUnitPrice } from '@/modules/projects/lib/money';
 import { stageIndex } from '@/modules/projects/lib/stages';
@@ -89,6 +90,11 @@ export function KindIcons({ kinds, size = 14, className }: { kinds: readonly Kin
   );
 }
 
+/** How a file's small picture sits in its box: a photo fills it, and a drawing shows whole on white, a little in from the edge. */
+export function pictureFit(file: Pick<FileDto, 'mime'>): string {
+  return isDrawing(file) ? 'bg-white object-contain p-1' : 'object-cover';
+}
+
 const THUMB_SIZES = { xs: 'size-[22px] rounded-md', sm: 'size-7 rounded-lg', md: 'size-10 rounded-xl' } as const;
 const THUMB_ICONS = { xs: 13, sm: 15, md: 20 } as const;
 
@@ -98,7 +104,7 @@ export function Thumb({ project, size = 'md', className }: { project: Pick<Proje
   return (
     <span aria-hidden="true" className={cn('flex shrink-0 items-center justify-center overflow-hidden bg-muted text-ink-muted', THUMB_SIZES[size], className)}>
       {project.cover ? (
-        <img src={urls.thumb(project.cover.id)} alt="" loading="lazy" decoding="async" draggable={false} className="size-full object-cover" />
+        <img src={urls.thumb(project.cover.id)} alt="" loading="lazy" decoding="async" draggable={false} className={cn('size-full', pictureFit(project.cover))} />
       ) : (
         <Icon size={THUMB_ICONS[size]} />
       )}
@@ -110,7 +116,7 @@ export function Thumb({ project, size = 'md', className }: { project: Pick<Proje
 export function Cover({ project, className }: { project: Pick<ProjectRef, 'cover' | 'kinds'>; className?: string }) {
   const Icon = KIND_ICONS[project.kinds[0] ?? 'HARDWARE'];
   return project.cover ? (
-    <img src={urls.thumb(project.cover.id)} alt="" loading="lazy" decoding="async" draggable={false} className={cn('size-full object-cover', className)} />
+    <img src={urls.thumb(project.cover.id)} alt="" loading="lazy" decoding="async" draggable={false} className={cn('size-full', pictureFit(project.cover), className)} />
   ) : (
     <span aria-hidden="true" className={cn('flex size-full items-center justify-center bg-accent-soft text-accent', className)}>
       <Icon size={28} />
@@ -131,10 +137,15 @@ export function FileName({ name, className }: { name: string; className?: string
   );
 }
 
-/** What a file shows of itself: its picture when it is one, its icon otherwise. */
+/** What a file shows of itself: its picture when it is one, a frame of it under a play mark when it is a video, its icon otherwise. Its box must be positioned. */
 export function FilePicture({ file, iconSize = 36, className }: { file: FileDto; iconSize?: number; className?: string }) {
-  if (isPicture(file)) {
-    return <img src={urls.thumb(file.id)} alt="" loading="lazy" decoding="async" draggable={false} className={cn('size-full object-cover', className)} />;
+  if (hasMiniature(file)) {
+    return (
+      <>
+        <img src={urls.thumb(file.id)} alt="" loading="lazy" decoding="async" draggable={false} className={cn('size-full', pictureFit(file), className)} />
+        {isVideo(file) ? <PlayBadge large /> : null}
+      </>
+    );
   }
   return <FileIcon mime={file.mime} name={file.name} size={iconSize} className={kindColor(fileKind(file.mime, file.name)) ?? 'text-ink-muted'} />;
 }

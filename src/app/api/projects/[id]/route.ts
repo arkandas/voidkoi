@@ -4,9 +4,11 @@ import { apiError } from '@/lib/api-errors';
 import { prisma } from '@/lib/prisma';
 import { readJson } from '@/lib/request';
 import { parseId } from '@/lib/validate';
+import { isPicture } from '@/modules/projects/lib/file-groups';
 import { MISSING, readProject } from '@/modules/projects/lib/inputs';
 import { detailResponse } from '@/modules/projects/lib/projects';
 import { inProject, type ProjectRouteContext } from '@/modules/projects/lib/route';
+import { miniatureOf } from '@/modules/projects/lib/serving';
 import { INVALID } from '@/modules/projects/lib/validate';
 
 /** The project with its milestones, log, parts, files, releases and links. */
@@ -27,7 +29,8 @@ export async function PATCH(request: NextRequest, context: ProjectRouteContext) 
     if (body.coverId !== undefined) {
       const coverId = body.coverId === null ? null : parseId(body.coverId);
       // Only one of its own pictures can be on its card.
-      const picture = coverId ? await prisma.projectFile.findFirst({ where: { id: coverId, project_id: projectId, has_thumbnail: true }, select: { id: true } }) : null;
+      const file = coverId ? await prisma.projectFile.findFirst({ where: { id: coverId, project_id: projectId }, select: { id: true, mime: true, has_thumbnail: true } }) : null;
+      const picture = file && isPicture({ mime: file.mime, thumbnail: miniatureOf(file.mime, file.has_thumbnail) !== null }) ? file : null;
       if (body.coverId !== null && !picture) return apiError('invalidInput', 400);
       cover = { cover_id: picture?.id ?? null };
     }

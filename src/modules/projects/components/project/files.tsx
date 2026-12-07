@@ -15,7 +15,7 @@ import { FileName, FilePicture } from '@/modules/projects/components/bits';
 import { useFocusOnOpen } from '@/modules/projects/components/use-focus-on-open';
 import { api, download, urls } from '@/modules/projects/lib/api';
 import type { FileDto, FolderDto } from '@/modules/projects/lib/api-types';
-import { FILE_GROUPS, fileGroup, isPicture } from '@/modules/projects/lib/file-groups';
+import { FILE_GROUPS, fileGroup, isPicture, isViewable } from '@/modules/projects/lib/file-groups';
 import { inTreeOrder, pathTo, withDescendants } from '@/modules/projects/lib/folder-tree';
 
 import { FileViewer } from './file-viewer';
@@ -175,7 +175,8 @@ export function Files() {
   const trail = pathTo(project.folders, hereId);
   const folders = project.folders.filter(folder => folder.parentId === hereId);
   const files = project.files.filter(file => file.folderId === hereId);
-  const pictures = files.filter(isPicture);
+  // What opens over the page: the pictures to look at and the videos to play.
+  const viewable = files.filter(isViewable);
   const target: Target = { id: hereId, label: [project.name, ...trail.map(folder => folder.name)].join(' / ') };
 
   const open = (id: number | null): void => router.push(id === null ? pathname : `${pathname}?folder=${id}`);
@@ -205,7 +206,7 @@ export function Files() {
   const actionsFor = (file: FileDto): MenuAction[] => {
     const cover = project.cover?.id === file.id;
     return [
-      { label: t('open'), icon: ExternalLink, onSelect: () => window.open(urls.file(file.id), '_blank', 'noopener'), hidden: isPicture(file) },
+      { label: t('open'), icon: ExternalLink, onSelect: () => window.open(urls.file(file.id), '_blank', 'noopener'), hidden: isViewable(file) },
       { label: t('download'), icon: Download, onSelect: () => download(urls.fileDownload(file.id)) },
       {
         label: cover ? t('removeCover') : t('useAsCover'),
@@ -368,8 +369,8 @@ export function Files() {
                           );
                           return (
                             <li key={file.id} className={tile}>
-                              {isPicture(file) ? (
-                                <button type="button" onClick={() => setViewing(pictures.findIndex(other => other.id === file.id))} aria-label={t('view', { name: file.name })} className={tileFace}>
+                              {isViewable(file) ? (
+                                <button type="button" onClick={() => setViewing(viewable.findIndex(other => other.id === file.id))} aria-label={t('view', { name: file.name })} className={tileFace}>
                                   {body}
                                 </button>
                               ) : (
@@ -410,7 +411,7 @@ export function Files() {
         </div>
       ) : null}
 
-      <FileViewer files={pictures} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />
+      <FileViewer files={viewable} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />
       <NameDialog naming={naming} onClose={() => setNaming(null)} onSave={saveName} />
       <MoveDialog
         moving={moving}

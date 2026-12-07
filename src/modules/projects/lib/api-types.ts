@@ -37,6 +37,8 @@ export interface FileDto {
   mime: string | null;
   /** Whether it has a small picture of itself, at `urls.thumb`. */
   thumbnail: boolean;
+  /** Whether the page shows a copy of it, at `urls.preview`: a photo no browser shows as it is, like one from an iPhone. */
+  preview: boolean;
   width: number | null;
   height: number | null;
   createdAt: string;

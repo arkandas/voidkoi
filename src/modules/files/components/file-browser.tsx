@@ -32,7 +32,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState, type DragEvent, type MouseEvent, type ReactNode } from 'react';
 
 import { FavoriteMark } from '@/modules/files/components/favorite-mark';
-import { FileTile, isPage, PlayBadge } from '@/modules/files/components/file-icon';
+import { FileTile, pictureFit, PlayBadge } from '@/modules/files/components/file-icon';
 import { FileName } from '@/modules/files/components/file-name';
 import { carriesItems, DRAG_TYPE, draggedIds } from '@/modules/files/components/item-drag';
 import { MoveDialog } from '@/modules/files/components/move-dialog';
@@ -46,7 +46,7 @@ import { ActionMenu, Avatar, Button, EmptyState, IconButton, Segmented, Spinner,
 import { api, download, urls } from '@/modules/files/lib/api';
 import type { FolderListing, ItemDto, SearchResult } from '@/modules/files/lib/api-types';
 import { cn } from '@/lib/cn';
-import { canThumbnail, fileKind } from '@/lib/file-types';
+import { canThumbnail, fileKind, isDrawing } from '@/lib/file-types';
 import { formatBytes, formatDate } from '@/lib/format';
 import { sortItems, type SortDirection, type SortKey } from '@/modules/files/lib/sort';
 import type { Target } from '@/lib/upload/engine';
@@ -425,7 +425,8 @@ export function FileBrowser({ folderId }: { folderId: number | null }) {
 
   /* --- pieces --------------------------------------------------------------- */
 
-  const thumb = (item: ItemDto) => (item.hasThumbnail ? urls.thumbnail(item) : null);
+  // A file's small picture. An SVG is its own: it scales to any box, and the server never draws one.
+  const thumb = (item: ItemDto) => (item.hasThumbnail ? urls.thumbnail(item) : item.kind === 'file' && isDrawing(item.mime) ? urls.content(item.id) : null);
   const detail = (item: ItemDto) =>
     item.kind === 'folder' ? t('itemCount', { count: item.childCount ?? 0 }) : formatBytes(item.size, locale);
 
@@ -594,7 +595,7 @@ export function FileBrowser({ folderId }: { folderId: number | null }) {
                     loading="lazy"
                     decoding="async"
                     draggable={false}
-                    className={cn('size-full object-cover', isPage(fileKind(item.mime, item.name)) && 'object-left-top')}
+                    className={cn('size-full', pictureFit(item.mime, item.name), isDrawing(item.mime) && 'p-1')}
                   />
                   {fileKind(item.mime, item.name) === 'video' ? <PlayBadge large /> : null}
                 </>

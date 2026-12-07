@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  canThumbnail, EDIT_LIMIT, fileKind, inlineType, isEditable, isMarkdown, needsPreview, playsDirectly, previewKind, showsAtOwnAddress, thumbnailSource,
+  canThumbnail, EDIT_LIMIT, fileKind, inlineType, isDrawing, isEditable, isMarkdown, needsPreview, playsDirectly, previewKind, showsAtOwnAddress, thumbnailSource,
   typeFor,
 } from './file-types'
 
@@ -180,3 +180,12 @@ describe('file kinds of shared files whose type says little', () => {
   })
 })
 
+describe('isDrawing', () => {
+  it('is an SVG, however its type is written', () => {
+    for (const type of ['image/svg+xml', 'IMAGE/SVG+XML', 'image/svg+xml; charset=utf-8']) expect(isDrawing(type), type).toBe(true)
+  })
+
+  it('is no photo and no other file', () => {
+    for (const type of ['image/png', 'image/jpeg', 'application/pdf', 'text/xml', '', null, undefined]) expect(isDrawing(type), String(type)).toBe(false)
+  })
+})

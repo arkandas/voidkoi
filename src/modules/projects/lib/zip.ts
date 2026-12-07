@@ -3,8 +3,8 @@ import { makeZip, predictLength } from 'client-zip';
 import { contentDisposition } from '@/lib/http';
 import { readFile } from '@/modules/projects/lib/files';
 
-/** Something that goes into a download: a stored file by its key, or text made on the spot. */
-export type ZipEntry = { path: string; modified: Date } & ({ key: string; size: number } | { text: string });
+/** Something that goes into a download: a stored file by its key, as it arrived or as its large WebP copy, or text made on the spot. */
+export type ZipEntry = { path: string; modified: Date } & ({ key: string; size: number; copy?: 'previews' } | { text: string });
 
 /**
  * Stream a zip of `entries` without compressing them: pictures and archives
@@ -20,7 +20,7 @@ export function zipResponse(entries: ZipEntry[], filename: string): Response {
 
   async function* inputs() {
     for (const entry of entries) {
-      if ('key' in entry) yield { name: entry.path, lastModified: entry.modified, size: entry.size, input: readFile(entry.key) };
+      if ('key' in entry) yield { name: entry.path, lastModified: entry.modified, size: entry.size, input: readFile(entry.key, entry.copy) };
       else yield { name: entry.path, lastModified: entry.modified, input: texts.get(entry.path)! };
     }
   }

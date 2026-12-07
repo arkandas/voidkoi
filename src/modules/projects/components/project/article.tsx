@@ -33,6 +33,7 @@ import { ActionMenu, Modal, Segmented, Spinner, useToast } from '@/components/ui
 import { cn } from '@/lib/cn';
 import { useApiError } from '@/lib/use-api-error';
 import { useStoredState } from '@/lib/use-stored-state';
+import { pictureFit } from '@/modules/projects/components/bits';
 import { LoadFailed } from '@/modules/projects/components/load-failed';
 import { api, download, urls } from '@/modules/projects/lib/api';
 import type { FileDto } from '@/modules/projects/lib/api-types';
@@ -100,7 +101,7 @@ function PicturePicker({ open, pictures, onClose, onPick }: { open: boolean; pic
                 className="block w-full overflow-hidden rounded-xl border border-line bg-card text-left transition-colors hover:border-accent focus:outline-hidden focus-visible:ring-4 focus-visible:ring-accent/25"
               >
                 <span className="block aspect-[4/3] bg-muted">
-                  <img src={urls.thumb(file.id)} alt="" loading="lazy" className="size-full object-cover" />
+                  <img src={urls.thumb(file.id)} alt="" loading="lazy" className={cn('size-full', pictureFit(file))} />
                 </span>
                 <span className="block truncate px-2 py-1.5 text-xs font-medium text-ink">{file.name}</span>
               </button>
@@ -210,7 +211,7 @@ export function Article() {
   /** Puts files of the project into the text, each on a line of its own, where they were dropped or at the cursor. */
   const place = (files: FileDto[], at: number | null): void => {
     if (files.length === 0) return;
-    const block = files.map(file => fileMarkdown(file, urls.file(file.id))).join('\n\n');
+    const block = files.map(file => fileMarkdown(file, file.preview ? urls.preview(file.id) : urls.file(file.id))).join('\n\n');
     run(view.current, state => insertBlock(state, block, { at }));
   };
 

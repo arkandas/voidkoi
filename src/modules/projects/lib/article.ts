@@ -4,7 +4,7 @@
  * Where the app serves a project's file from, as an article's Markdown names
  * it: the path the editor writes, or the whole address someone pasted.
  */
-const FILE_URL = /(?:https?:\/\/[^\s/"'()<>]+)?\/api\/projects\/files\/(\d+)(?:\/thumb)?(?:\?[\w=&.-]*)?/g;
+const FILE_URL = /(?:https?:\/\/[^\s/"'()<>]+)?\/api\/projects\/files\/(\d+)(?:\/(?:thumb|preview))?(?:\?[\w=&.-]*)?/g;
 
 /** The files an article shows or links to, each once, in the order they come up. */
 export function articleFileIds(content: string): number[] {

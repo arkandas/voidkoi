@@ -140,26 +140,6 @@
       "preview": "Preview"
     }
   },
-  "player": {
-    "play": "Play",
-    "pause": "Pause",
-    "seek": "Position",
-    "back": "Back {seconds} seconds",
-    "forward": "Forward {seconds} seconds",
-    "mute": "Mute",
-    "unmute": "Unmute",
-    "volume": "Volume",
-    "speed": "Speed",
-    "pictureInPicture": "Picture in picture",
-    "fullScreen": "Full screen",
-    "exitFullScreen": "Exit full screen",
-    "previous": "Previous",
-    "next": "Next",
-    "close": "Stop",
-    "nowPlaying": "Now playing",
-    "cantPlay": "Couldn’t play this file.",
-    "download": "Download"
-  },
   "reader": {
     "contents": "Contents",
     "previousPage": "Previous page",

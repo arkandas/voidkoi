@@ -10,7 +10,7 @@ import { download } from '@/modules/files/lib/api';
 import type { ItemDto } from '@/modules/files/lib/api-types';
 import { cn } from '@/lib/cn';
 
-import { PlayerButton } from './controls';
+import { PlayerButton } from '@/components/media/controls';
 
 type Book = import('epubjs').Book;
 type Rendition = import('epubjs').Rendition;

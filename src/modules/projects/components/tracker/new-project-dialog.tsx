@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { Button, Input, Modal, Segmented, labelClasses } from '@/components/ui';
+import { cn } from '@/lib/cn';
+import { pictureFit } from '@/modules/projects/components/bits';
 import { KindPicker } from '@/modules/projects/components/kind-picker';
 import { useFocusOnOpen } from '@/modules/projects/components/use-focus-on-open';
 import type { NewProject } from '@/modules/projects/lib/api';
@@ -91,7 +93,7 @@ export function NewProjectDialog({ stage: opened, onClose, onCreate }: NewProjec
           <input
             ref={fileRef}
             type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+            accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml"
             aria-label={t('fields.choosePicture')}
             className="sr-only"
             onChange={event => {
@@ -101,8 +103,9 @@ export function NewProjectDialog({ stage: opened, onClose, onCreate }: NewProjec
             }}
           />
           {picture ? (
-            <div className="relative h-28 overflow-hidden rounded-xl border border-line bg-muted">
-              <img src={picture.url} alt="" className="size-full object-cover" />
+            // The shape and the cut the picture gets on the project's card.
+            <div className="relative aspect-video w-52 max-w-full overflow-hidden rounded-xl border border-line bg-muted">
+              <img src={picture.url} alt="" className={cn('size-full', pictureFit({ mime: picture.file.type }))} />
               <button
                 type="button"
                 onClick={() => setPicture(null)}

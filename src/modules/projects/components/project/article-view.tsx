@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, type ReactNode } from 'react';
+import { memo, useState, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { gruvboxDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -52,6 +52,30 @@ function Code({ className, children, node }: { className?: string; children?: Re
   );
 }
 
+/** One of a project's files, named by its own address. */
+const OWN_FILE = /^(?:https?:\/\/[^/]+)?\/api\/projects\/files\/\d+$/;
+
+/**
+ * A picture in an article. A photo no browser shows as it is, like one from
+ * an iPhone, may be named by its own address: it is asked for again as the
+ * copy the server keeps of it.
+ */
+function Picture({ src, alt, title }: { src?: string; alt?: string; title?: string }) {
+  const [copy, setCopy] = useState(false);
+  return (
+    <img
+      src={src && copy ? `${src}/preview` : src}
+      alt={alt ?? ''}
+      title={title}
+      loading="lazy"
+      decoding="async"
+      onError={() => {
+        if (src && !copy && OWN_FILE.test(src)) setCopy(true);
+      }}
+    />
+  );
+}
+
 const COMPONENTS: Components = {
   code: Code,
   // The highlighter draws its own box: the pre around it would be a second one.
@@ -62,7 +86,7 @@ const COMPONENTS: Components = {
       {children}
     </a>
   ),
-  img: ({ src, alt, title }) => <img src={typeof src === 'string' ? src : undefined} alt={alt ?? ''} title={title} loading="lazy" decoding="async" />,
+  img: ({ src, alt, title }) => <Picture src={typeof src === 'string' ? src : undefined} alt={alt} title={title} />,
   input: ({ checked }) => <input type="checkbox" checked={Boolean(checked)} disabled readOnly />,
 };
 

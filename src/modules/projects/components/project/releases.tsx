@@ -9,10 +9,12 @@ import { ActionMenu, Badge, Button, Card, Confirm, EmptyState } from '@/componen
 import { cn } from '@/lib/cn';
 import { useFormat } from '@/modules/projects/components/bits';
 import { api, type ReleaseInput } from '@/modules/projects/lib/api';
-import type { ReleaseDto } from '@/modules/projects/lib/api-types';
+import type { FileDto, ReleaseDto } from '@/modules/projects/lib/api-types';
+import { isViewable } from '@/modules/projects/lib/file-groups';
 import { today } from '@/modules/projects/lib/format';
 
 import { FileChip } from './file-chip';
+import { FileViewer } from './file-viewer';
 import { useProject } from './project-context';
 import { ReleaseDialog, type ReleaseDialogState } from './release-dialog';
 import { SectionBody } from './section';
@@ -24,6 +26,8 @@ export function Releases() {
   const { project, change } = useProject();
   const [dialog, setDialog] = useState<ReleaseDialogState>(null);
   const [deleting, setDeleting] = useState<ReleaseDto | null>(null);
+  // The files of one release that the viewer is paging through.
+  const [viewing, setViewing] = useState<{ files: FileDto[]; index: number } | null>(null);
 
   const save = (input: ReleaseInput): Promise<boolean> =>
     dialog?.mode === 'edit' ? change(() => api.updateRelease(project.id, dialog.release.id, input)) : change(() => api.addRelease(project.id, input));
@@ -88,9 +92,11 @@ export function Releases() {
                     {release.notes ? <Markdown className="project-prose mt-1 text-sm leading-relaxed text-ink">{release.notes}</Markdown> : null}
                     {release.files.length > 0 ? (
                       <div className="mt-2.5 flex flex-wrap gap-2">
-                        {release.files.map(file => (
-                          <FileChip key={file.id} file={file} />
-                        ))}
+                        {release.files.map(file => {
+                          const viewable = release.files.filter(isViewable);
+                          const at = viewable.findIndex(other => other.id === file.id);
+                          return <FileChip key={file.id} file={file} onOpen={at >= 0 ? () => setViewing({ files: viewable, index: at }) : undefined} />;
+                        })}
                       </div>
                     ) : null}
                   </div>
@@ -102,6 +108,12 @@ export function Releases() {
       )}
 
       <ReleaseDialog state={dialog} onClose={() => setDialog(null)} onSave={save} />
+      <FileViewer
+        files={viewing?.files ?? []}
+        index={viewing?.index ?? null}
+        onIndex={index => setViewing(current => (current ? { ...current, index } : current))}
+        onClose={() => setViewing(null)}
+      />
       <Confirm
         open={deleting !== null}
         title={t('releases.deleteTitle')}

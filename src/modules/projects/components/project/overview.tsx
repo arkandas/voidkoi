@@ -28,7 +28,7 @@ import { ActionMenu, Badge, Confirm } from '@/components/ui';
 import { daysBetween } from '@/lib/days';
 import { cn } from '@/lib/cn';
 import { appOfPath } from '@/modules/registry';
-import { KIND_ICONS, ProgressBar, StageChip, useFormat } from '@/modules/projects/components/bits';
+import { KIND_ICONS, pictureFit, ProgressBar, StageChip, useFormat } from '@/modules/projects/components/bits';
 import { api, urls, type LinkInput } from '@/modules/projects/lib/api';
 import { STAGES, type LinkDto, type Stage } from '@/modules/projects/lib/api-types';
 import { isPicture } from '@/modules/projects/lib/file-groups';
@@ -184,7 +184,7 @@ export function Overview() {
                 </div>
                 {project.cover ? (
                   <figure className="aspect-[4/3] w-full max-w-80 overflow-hidden rounded-[10px] bg-muted ring-1 ring-black/10 ring-inset dark:ring-white/10">
-                    <img src={urls.thumb(project.cover.id)} alt="" className="size-full object-cover" />
+                    <img src={urls.thumb(project.cover.id)} alt="" className={cn('size-full', pictureFit(project.cover))} />
                   </figure>
                 ) : null}
               </div>
@@ -337,7 +337,7 @@ export function Overview() {
                     title={file.name}
                     className="aspect-[4/3] overflow-hidden rounded-lg bg-muted ring-1 ring-black/10 transition-opacity ring-inset hover:opacity-90 focus:outline-hidden focus-visible:ring-4 focus-visible:ring-accent/40 dark:ring-white/10"
                   >
-                    <img src={urls.thumb(file.id)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+                    <img src={urls.thumb(file.id)} alt="" loading="lazy" decoding="async" className={cn('size-full', pictureFit(file))} />
                   </button>
                 ))}
               </div>
