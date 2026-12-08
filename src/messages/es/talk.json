@@ -444,9 +444,9 @@
     "previewSizeMissing": "La imagen no indicaba su tamaño",
     "previewNotPicture": "Esa vista previa no es una imagen",
     "pushServiceNotAllowed": "Este servidor no envía notificaciones a ese servicio",
-    "pushKeysInvalid": "El navegador ha enviado claves que no sirven",
+    "pushKeysInvalid": "No se han podido activar las notificaciones en este navegador",
     "pushNotOn": "Las notificaciones no están activadas en este dispositivo",
-    "pushDeviceGone": "El servicio de notificaciones de este dispositivo lo ha olvidado. Desactiva las notificaciones y vuelve a activarlas.",
+    "pushDeviceGone": "Las notificaciones han dejado de funcionar en este dispositivo. Desactívalas y vuelve a activarlas.",
     "pushRefused": "El servicio de notificaciones no ha aceptado la notificación. Vuelve a probar en un momento."
   }
 }

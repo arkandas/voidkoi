@@ -444,9 +444,9 @@
     "previewSizeMissing": "The picture didn’t say how big it is",
     "previewNotPicture": "That preview isn’t a picture",
     "pushServiceNotAllowed": "This server doesn’t send notifications to that service",
-    "pushKeysInvalid": "The browser sent keys that can’t be used",
+    "pushKeysInvalid": "Notifications could not be turned on in this browser",
     "pushNotOn": "Notifications aren’t on for this device",
-    "pushDeviceGone": "This device’s push service has forgotten it. Turn notifications off and on again.",
+    "pushDeviceGone": "Notifications stopped working on this device. Turn them off and on again.",
     "pushRefused": "The push service didn’t take the notification. Try again in a moment."
   }
 }
